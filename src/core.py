@@ -17,7 +17,7 @@ import unicodedata
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-VERSION = '2.4.0'
+VERSION = '2.5.0'
 APP_NAME = 'Πρόγραμμα Δράσεων Σχολείου'
 APP_AUTHOR = 'Αρχική ιδέα – επιμέλεια: Σταμάτης Κοκολόγος | Υλοποίηση: Σταμάτης Κοκολόγος, με αξιοποίηση εργαλείων τεχνητής νοημοσύνης'
 DB_NAME = 'school_actions.db'
@@ -1026,7 +1026,7 @@ class Database:
                 src = int(data['source_action_id']) if data.get('source_action_id') else None
                 if src is not None:
                     if self.conn.execute('SELECT 1 FROM life_log WHERE source_action_id=?', (src,)).fetchone():
-                        raise ValueError('Η δράση έχει ήδη περάσει στο Ημερολόγιο Σχολικής Ζωής.')
+                        raise ValueError('Η δράση έχει ήδη καταχωριστεί στο Ημερολόγιο Σχολικής Ζωής.')
                     if not self.conn.execute('SELECT 1 FROM actions WHERE id=?', (src,)).fetchone():
                         src = None
                 lid = int(self.conn.execute('INSERT INTO life_log(log_date, description, source_action_id, created_at, updated_at) VALUES(?,?,?,?,?)',

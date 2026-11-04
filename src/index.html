@@ -3,7 +3,7 @@
 <style>
 :root{--brand:#2F6F73;--brand-600:#265B5E;--brand-700:#1F4A4C;--brand-50:#EEF6F5;--brand-100:#D8EBE8;--gold:#D4A017;--gold-50:#FFF6DB;
  --bg:#F5F6F4;--surface:#FFFFFF;--line:#E3E8E6;--line2:#EEF1F0;--text:#1F2A2E;--muted:#65727A;--faint:#98A3A8;
- --ok:#2F7D3F;--ok-50:#E7F4E9;--warn:#8A6100;--warn-50:#FFF4D6;--danger:#B8382A;--danger-50:#FCEAE7;--int:#8A4B00;--int-50:#FFEFDC;--focus:#2563EB;
+ --ok:#2F7D3F;--ok-50:#E7F4E9;--warn:#8A6100;--warn-50:#FFF4D6;--danger:#B8382A;--danger-50:#FCEAE7;--int:#8A4B00;--int-50:#FFEFDC;--focus:#2563EB;--pub:#C2610C;--pub-50:#FFF3E8;--pub-100:#F6D6B8;--in:#2F6F73;--in-50:#EEF6F5;
  --r:12px;--r-sm:8px;--sh:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06);--sh-lg:0 12px 32px rgba(16,24,40,.16);
  --font:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif}
 *{box-sizing:border-box}[hidden]{display:none!important}a{color:var(--brand);font-weight:600}html,body{height:100%}body{margin:0;font:14px/1.5 var(--font);color:var(--text);background:var(--bg);overflow:hidden;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
@@ -80,7 +80,14 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;paddi
 .it .ck{opacity:.35}.it:hover .ck,.it .ck:checked,.anysel .it .ck{opacity:1}
 .dbox{text-align:center;line-height:1.1;border-radius:10px;padding:5px 0;background:#F2F5F4}.dbox b{display:block;font-size:18px}.dbox small{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase}.dbox.today{background:var(--brand);color:#fff}.dbox.today small{color:#D6ECE9}
 .tt{font-weight:650;line-height:1.3}.mt{display:flex;gap:4px 12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:3px}.mt span{display:inline-flex;gap:4px;align-items:center}.mt svg{width:14px;height:14px}
-.calst{width:24px;text-align:center;font-size:15px;display:inline-block;position:relative}.marks{display:inline-flex;gap:2px;align-items:center}.llm.off svg{opacity:.55}.llm.off::after{content:"";position:absolute;left:3px;right:3px;top:50%;border-top:1.6px solid currentColor;transform:rotate(-35deg)}.dotw{position:absolute;right:1px;top:-1px;width:7px;height:7px;border-radius:50%;background:#E0A800;border:1.5px solid #fff}
+.calst{width:24px;text-align:center;font-size:15px;display:inline-block;position:relative}.calst.pub{color:var(--pub)}.calst.in{color:var(--in)}.calst.soft{opacity:.45}
+.dest{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:2px 0 6px}.dest.dr{grid-template-columns:1fr;margin-top:14px}
+.dcard{border:1.5px solid;border-radius:12px;padding:12px 14px}.dcard.in{border-color:var(--brand-100);background:#F5FAF9}.dcard.pub{border-color:var(--pub-100);background:#FFF9F3}
+.dlg .dcard header{padding:0;font-size:inherit;font-weight:inherit}.dcard header{display:flex;gap:10px;align-items:center;margin-bottom:10px}.dcard header .ic{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex-shrink:0;color:#fff}
+.dcard.in header .ic{background:var(--in)}.dcard.pub header .ic{background:var(--pub)}.dcard header b{display:block;font-size:14px}.dcard header small{color:var(--muted);font-size:12px}
+.dcard.in header b{color:var(--brand-700)}.dcard.pub header b{color:#9A4A06}.dcard .sw{padding:7px 0}.dcard .seg{background:#fff;border:1px solid var(--line)}
+.dcard.in .seg button.on{background:var(--in);color:#fff}.dcard.pub .sw input:checked{background:var(--pub)}.dcard .st{font-weight:650}.dcard .btn{margin-top:8px}
+.dtag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 7px}.dtag.in{background:var(--in-50);color:var(--brand-700)}.dtag.pub{background:var(--pub-50);color:#9A4A06}.marks{display:inline-flex;gap:2px;align-items:center}.llm.off svg{opacity:.55}.llm.off::after{content:"";position:absolute;left:3px;right:3px;top:50%;border-top:1.6px solid currentColor;transform:rotate(-35deg)}.dotw{position:absolute;right:1px;top:-1px;width:7px;height:7px;border-radius:50%;background:#E0A800;border:1.5px solid #fff}.calst.due{opacity:1}.calst.due svg{opacity:.55}
 .more{border:0;background:none;border-radius:8px;width:32px;height:32px;cursor:pointer;color:var(--muted)}.more:hover{background:#EDF1F0;color:var(--text)}
 .count{color:var(--muted);font-size:12.5px;padding:10px 2px}
 /* μήνας */
@@ -133,6 +140,7 @@ details.more2{border:1px solid var(--line);border-radius:10px;padding:0 14px;mar
 .fsl{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:10px;min-width:min(600px,80vw)}.fsl button{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 12px;cursor:pointer}.fsl button:hover{background:var(--brand-50)}
 /* λοιπά */
 .toasts{position:fixed;left:calc(50% + 120px);transform:translateX(-50%);bottom:24px;display:flex;flex-direction:column;gap:8px;z-index:70;align-items:center}
+#selbar:not(:empty)~.toasts{bottom:96px}
 .toast{background:#1F2A2E;color:#fff;border-radius:12px;padding:10px 12px 10px 16px;box-shadow:var(--sh-lg);max-width:560px;white-space:pre-line;display:flex;gap:14px;align-items:center}.toast.bad{background:var(--danger)}
 .toast button{border:0;background:#ffffff1f;color:#fff;border-radius:8px;padding:5px 11px;font-weight:700;cursor:pointer}
 .preview{width:100%;height:calc(100vh - 260px);min-height:460px;border:1px solid var(--line);border-radius:10px;background:#fff}
@@ -270,8 +278,8 @@ async function pHome(){
  const first=S.first_run&&!D.total;
  const att=[];
  if(D.overdue)att.push(`<div class="att"><div class="ic" style="background:var(--warn-50);color:var(--warn)">${ico('clock')}</div><div class="grow"><b>${plural(D.overdue,'δράση πέρασε','δράσεις πέρασαν')}</b> χωρίς να σημειωθεί «Ολοκληρώθηκε»<div class="hint">Σημειώστε τι έγινε ή τι ακυρώθηκε.</div></div><button class="btn sm" data-go="overdue">Προβολή</button></div>`);
- if(calOn()&&D.calendar_pending)att.push(`<div class="att"><div class="ic" style="background:var(--brand-50);color:var(--brand)">${ico('cal')}</div><div class="grow"><b>${plural(D.calendar_pending,'δράση δεν έχει','δράσεις δεν έχουν')}</b> περαστεί στο ημερολόγιο (Google/ICS)</div><button class="btn sm" data-go="nocal">Προβολή</button></div>`);
- if(D.lifelog_pending)att.push(`<div class="att"><div class="ic" style="background:var(--gold-50);color:var(--warn)">${ico('book')}</div><div class="grow"><b>${plural(D.lifelog_pending,'ολοκληρωμένη δράση περιμένει','ολοκληρωμένες δράσεις περιμένουν')}</b> να περάσουν στο Ημερολόγιο Σχολικής Ζωής</div><button class="btn sm" data-go="llpend">Προβολή</button><button class="btn sm primary" id="h_llall">Πέρασμα</button></div>`);
+ if(calOn()&&D.calendar_pending)att.push(`<div class="att"><div class="ic" style="background:var(--pub-50);color:var(--pub)">${ico('globe')}</div><div class="grow"><span class="dtag pub">🌐 Δημοσίευση</span><br><b>${plural(D.calendar_pending,'δράση δεν έχει','δράσεις δεν έχουν')}</b> δημοσιευτεί στο ημερολόγιο Google/κινητών</div><button class="btn sm" data-go="nocal">Προβολή</button></div>`);
+ if(D.lifelog_pending)att.push(`<div class="att"><div class="ic" style="background:var(--in-50);color:var(--in)">${ico('book')}</div><div class="grow"><span class="dtag in">📘 Ημερολόγιο Σχολικής Ζωής</span><br><b>${plural(D.lifelog_pending,'ολοκληρωμένη δράση περιμένει','ολοκληρωμένες δράσεις περιμένουν')}</b> καταχώριση</div><button class="btn sm" data-go="llpend">Προβολή</button><button class="btn sm primary" id="h_llall">Καταχώριση</button></div>`);
  if(!S.backup.folder&&D.total)att.push(`<div class="att"><div class="ic" style="background:var(--ok-50);color:var(--ok)">${ico('shield')}</div><div class="grow"><b>Ημερήσιο αντίγραφο σε USB ή OneDrive</b><div class="hint">Προστατεύει τα δεδομένα αν χαλάσει ο υπολογιστής.</div></div><button class="btn sm" data-go="backup">Ρύθμιση</button></div>`);
  const nx=D.next;
  $('#content').innerHTML=`<div class="wrap">
@@ -297,8 +305,8 @@ async function pHome(){
  $$('.tl [data-id]').forEach(el=>el.onclick=()=>openDrawer(nx.find(r=>r.id===+el.dataset.id)));
  const Q={new:()=>actionForm(null),guide:()=>go('guide'),month:()=>{ui.view='month';ui.month=null;go('actions');},print:()=>go('reports'),export:()=>{ui.xtab='export';go('transfer');},ll:()=>go('lifelog')};
  $$('[data-q]').forEach(b=>b.onclick=Q[b.dataset.q]);
- $('#h_llall')&&($('#h_llall').onclick=async()=>{if(!await confirmBox(`Να περάσουν ${plural(D.lifelog_pending,'η ολοκληρωμένη δράση','οι ολοκληρωμένες δράσεις')} στο Ημερολόγιο Σχολικής Ζωής;\n\nΓια κάθε δράση γράφεται μια καταγραφή με την ημερομηνία της, τον τίτλο και την περιγραφή της. Μπορείτε να τις διορθώσετε μετά.`,'Πέρασμα'))return;
-  if(!await ensureLifelogOpen())return;const j=await call('lifelog/transfer',{});if(j){toast(`${plural(j.count,'δράση πέρασε','δράσεις πέρασαν')} στο Ημερολόγιο Σχολικής Ζωής.`,false,{label:'Προβολή',run:()=>go('lifelog')});pHome();}});
+ $('#h_llall')&&($('#h_llall').onclick=async()=>{if(!await confirmBox(`Να καταχωριστούν ${plural(D.lifelog_pending,'η ολοκληρωμένη δράση','οι ολοκληρωμένες δράσεις')} στο Ημερολόγιο Σχολικής Ζωής;\n\nΓια κάθε δράση γράφεται μια καταγραφή με την ημερομηνία της, τον τίτλο και την περιγραφή της. Μπορείτε να τις διορθώσετε μετά.`,'Καταχώριση'))return;
+  if(!await ensureLifelogOpen())return;const j=await call('lifelog/transfer',{});if(j){toast(`📘 ${plural(j.count,'δράση καταχωρίστηκε','δράσεις καταχωρίστηκαν')} στο Ημερολόγιο Σχολικής Ζωής.`,false,{label:'Προβολή',run:()=>go('lifelog')});pHome();}});
  if(first){$('#f_name').onclick=()=>{ui.stab='school';go('settings');};$('#f_old').onclick=()=>restoreFromFile();$('#f_guide').onclick=()=>go('guide');$('#f_imp').onclick=()=>{ui.xtab='import';go('transfer');};$('#f_bk').onclick=()=>{ui.stab='data';go('settings');};}}
 function quick(k){Object.assign(ui.f,{search:'',category:'Όλες',status:'Όλες',calendar:'Όλες',lifelog:'Όλες',school_year:S.current_school_year});delete ui.f.date;ui.view='list';
  ui.tab={upcoming:'upcoming',overdue:'overdue',done:'done'}[k]||'all';if(k==='today'){ui.tab='all';ui.f.date=S.today;}
@@ -308,7 +316,7 @@ function quick(k){Object.assign(ui.f,{search:'',category:'Όλες',status:'Όλ
 const TABS=[['all','Όλες'],['upcoming','Προσεχείς'],['overdue','Εκκρεμούν'],['done','Ολοκληρωμένες']];
 const inTab=(r,t)=>t==='upcoming'?(r.action_date>=S.today&&!['Ολοκληρώθηκε','Ακυρώθηκε'].includes(r.status)):t==='overdue'?(r.action_date<S.today&&['Προγραμματισμένη','Σε εκκρεμότητα'].includes(r.status)):t==='done'?r.status==='Ολοκληρώθηκε':true;
 function serverFilters(){const f=ui.f;return {search:f.search,category:f.category,status:f.status,calendar:f.calendar,lifelog:f.lifelog||'Όλες',school_year:f.school_year||S.current_school_year};}
-function filterSummary(noYear){const f=ui.f,p=[];if(f.search)p.push('«'+f.search+'»');if(f.category!=='Όλες')p.push(f.category);if(f.status!=='Όλες')p.push(f.status);if(f.calendar!=='Όλες')p.push(f.calendar==='Περάστηκε'?'έχουν περαστεί στο ημερολόγιο':'δεν έχουν περαστεί στο ημερολόγιο');if(f.lifelog&&f.lifelog!=='Όλες')p.push(LLF[f.lifelog].chip.toLowerCase());
+function filterSummary(noYear){const f=ui.f,p=[];if(f.search)p.push('«'+f.search+'»');if(f.category!=='Όλες')p.push(f.category);if(f.status!=='Όλες')p.push(f.status);if(f.calendar!=='Όλες')p.push(f.calendar==='Περάστηκε'?'δημοσιεύτηκαν':'να δημοσιευτούν');if(f.lifelog&&f.lifelog!=='Όλες')p.push(LLF[f.lifelog].chip.slice(3).toLowerCase()+' στο Ημερολόγιο Ζωής');
  if(!noYear)p.push((f.school_year||S.current_school_year)==='Όλα'?'όλα τα σχολικά έτη':'σχολικό έτος '+(f.school_year||S.current_school_year));if(ui.tab!=='all')p.push(TABS.find(t=>t[0]===ui.tab)[1].toLowerCase());return p.join(' · ');}
 async function pActions(){
  const f=ui.f;if(!f.school_year)f.school_year=S.current_school_year;
@@ -321,8 +329,8 @@ async function pActions(){
   <button class="btn icon ghost" id="a_print" title="Εκτύπωση αυτής της λίστας">${ico('print')}</button></div>
  ${ui.showF?`<div class="fpanel"><label class="field"><span>Κατηγορία</span><select id="f_cat">${opt('Όλες','Όλες',f.category)}${S.categories.map(c=>opt(c,c,f.category)).join('')}</select></label>
   <label class="field"><span>Κατάσταση</span><select id="f_st">${opt('Όλες','Όλες',f.status)}${S.statuses.map(c=>opt(c,c,f.status)).join('')}</select></label>
-  ${calOn()?`<label class="field"><span>Ημερολόγιο Google/ICS</span><select id="f_cal">${opt('Όλες','Όλες',f.calendar)}${opt('Δεν περάστηκε','Δεν έχουν περαστεί',f.calendar)}${opt('Περάστηκε','Έχουν περαστεί',f.calendar)}</select></label>`:''}
-  <label class="field"><span>Ημερολόγιο Σχολικής Ζωής</span><select id="f_ll">${opt('Όλες','Όλες',f.lifelog)}${S.lifelog_flags.map(x=>opt(x,LLF[x].chip,f.lifelog)).join('')}</select></label>
+  ${calOn()?`<label class="field"><span>🌐 Δημοσίευση (Google/κινητά)</span><select id="f_cal">${opt('Όλες','Όλες',f.calendar)}${opt('Δεν περάστηκε','Να δημοσιευτούν',f.calendar)}${opt('Περάστηκε','Δημοσιεύτηκαν',f.calendar)}</select></label>`:''}
+  <label class="field"><span>📘 Ημερολόγιο Σχολικής Ζωής</span><select id="f_ll">${opt('Όλες','Όλες',f.lifelog)}${S.lifelog_flags.map(x=>opt(x,LLF[x].chip,f.lifelog)).join('')}</select></label>
   <button class="btn ghost" id="f_clr">Καθαρισμός</button></div>`:''}
  <div class="chips" id="chips"></div><div id="a_main"></div></div>`;
  $$('[data-tab]').forEach(b=>b.onclick=()=>{ui.tab=b.dataset.tab;$$('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));drawList();});
@@ -334,34 +342,40 @@ async function pActions(){
  $('#a_print').onclick=()=>{ui.rep.type='filters';go('reports');};
  drawChips();await loadActions();}
 function drawChips(){const f=ui.f,c=[];if(f.search)c.push(['search','Αναζήτηση: «'+f.search+'»']);if(f.category!=='Όλες')c.push(['category',f.category]);if(f.status!=='Όλες')c.push(['status',f.status]);
- if(f.calendar!=='Όλες')c.push(['calendar',f.calendar==='Περάστηκε'?'Έχουν περαστεί στο ημερολόγιο':'Δεν έχουν περαστεί στο ημερολόγιο']);if(f.lifelog&&f.lifelog!=='Όλες')c.push(['lifelog',LLF[f.lifelog].chip]);if(f.date)c.push(['date','Ημερομηνία: '+disp(f.date)]);
+ if(f.calendar!=='Όλες')c.push(['calendar',f.calendar==='Περάστηκε'?'🌐 Δημοσιεύτηκαν':'🌐 Να δημοσιευτούν']);if(f.lifelog&&f.lifelog!=='Όλες')c.push(['lifelog',LLF[f.lifelog].chip]);if(f.date)c.push(['date','Ημερομηνία: '+disp(f.date)]);
  const el=$('#chips');if(!el)return;el.innerHTML=c.map(([k,t])=>`<span class="chip">${esc(t)}<button data-rm="${k}" title="Αφαίρεση">✕</button></span>`).join('');
  $$('[data-rm]').forEach(b=>b.onclick=()=>{const k=b.dataset.rm;if(k==='date')delete f.date;else f[k]=k==='search'?'':'Όλες';if(k==='search')$('#gsearch').value='';pActions();});}
 async function loadActions(){if(ui.view==='month')return loadMonth();
  const j=await api('actions/list',{filters:serverFilters()});ui.all=j.rows;ui.total=j.total;drawList();}
 /* Ημερολόγιο Σχολικής Ζωής ανά δράση */
-const LLF={'Να περάσει':{chip:'Να περάσουν στο Ημερολόγιο Ζωής',lbl:'Να περάσει',dr:'Θα περάσει (δεν έχει περάσει ακόμη)'},'Περάστηκε':{chip:'Πέρασαν στο Ημερολόγιο Ζωής',lbl:'Περάστηκε',dr:'✓ Έχει περάσει'},'Δεν περνάει':{chip:'Δεν περνούν στο Ημερολόγιο Ζωής',lbl:'Δεν περνάει',dr:'Δεν περνάει'}};
+const LLF={'Να περάσει':{chip:'📘 Να καταχωριστούν',lbl:'Να καταχωριστεί',dr:'○ Να καταχωριστεί'},'Περάστηκε':{chip:'📘 Καταχωρίστηκαν',lbl:'Καταχωρίστηκε',dr:'✓ Καταχωρίστηκε'},'Δεν περνάει':{chip:'📘 Δεν καταχωρίζονται',lbl:'Δεν καταχωρίζεται',dr:'— Δεν καταχωρίζεται'}};
+const pubState=r=>!calOn()?(feat('enable_website_export')&&r.export_website&&cfgOf(r.category).website!==false?'web':'off'):(!calAllowed(r)?'off':r.calendar_flag==='Περάστηκε'?'done':r.status==='Ακυρώθηκε'?'off':'pend');
+const PUB={done:'✓ Δημοσιεύτηκε',pend:'○ Να δημοσιευτεί',off:'— Δεν δημοσιεύεται',web:'Στον πίνακα της ιστοσελίδας'};
 function llMark(r){const f=r.lifelog_flag||'Να περάσει',bk='width:16px;height:16px';
- if(f==='Περάστηκε')return `<span class="calst llm" title="Έχει περάσει στο Ημερολόγιο Σχολικής Ζωής" style="color:var(--ok)">${ico('book',bk)}</span>`;
- if(f==='Δεν περνάει')return `<span class="calst llm off" title="Δεν περνάει στο Ημερολόγιο Σχολικής Ζωής" style="color:var(--faint)">${ico('book',bk)}</span>`;
- const due=r.status==='Ολοκληρώθηκε';return `<span class="calst llm" title="${due?'Ολοκληρώθηκε· περιμένει να περάσει στο Ημερολόγιο Σχολικής Ζωής':'Θα περάσει στο Ημερολόγιο Σχολικής Ζωής όταν ολοκληρωθεί'}" style="color:${due?'#C5A13A':'#B9C3C0'}">${ico('book',bk)}${due?'<i class="dotw"></i>':''}</span>`;}
+ if(f==='Περάστηκε')return `<span class="calst in" title="📘 Ημερολόγιο Σχολικής Ζωής: καταχωρίστηκε">${ico('book',bk)}</span>`;
+ if(f==='Δεν περνάει')return `<span class="calst llm off" title="📘 Ημερολόγιο Σχολικής Ζωής: δεν καταχωρίζεται" style="color:var(--faint)">${ico('book',bk)}</span>`;
+ const due=r.status==='Ολοκληρώθηκε';return `<span class="calst in soft${due?' due':''}" title="${due?'📘 Ολοκληρώθηκε· περιμένει καταχώριση στο Ημερολόγιο Σχολικής Ζωής':'📘 Θα καταχωριστεί στο Ημερολόγιο Σχολικής Ζωής όταν ολοκληρωθεί'}">${ico('book',bk)}${due?'<i class="dotw"></i>':''}</span>`;}
+function pubMark(r){const s=pubState(r),g='width:16px;height:16px';
+ if(s==='done')return `<span class="calst pub" title="🌐 Δημοσίευση: δημοσιεύτηκε στο ημερολόγιο Google/κινητών">${ico('globe',g)}</span>`;
+ if(s==='pend')return `<span class="calst pub soft due" title="🌐 Δημοσίευση: δεν έχει δημοσιευτεί ακόμη στο ημερολόγιο Google/κινητών">${ico('globe',g)}<i class="dotw"></i></span>`;
+ if(s==='web')return `<span class="calst pub soft" title="🌐 Δημοσιεύεται στον πίνακα της ιστοσελίδας">${ico('globe',g)}</span>`;
+ return `<span class="calst llm off" title="🌐 Δεν δημοσιεύεται" style="color:var(--faint)">${ico('globe',g)}</span>`;}
 async function ensureLifelogOpen(){if(!S.lifelog.protected||S.lifelog.unlocked)return true;
- return new Promise(res=>{let ok=false;const d=modal('Κωδικός Ημερολογίου Σχολικής Ζωής',`<p class="desc" style="margin-top:0">Για να περάσουν δράσεις στο Ημερολόγιο Σχολικής Ζωής, πληκτρολογήστε τον κωδικό του.</p><input type="password" id="eu_pw" autofocus autocomplete="current-password" style="width:260px">`,
+ return new Promise(res=>{let ok=false;const d=modal('Κωδικός Ημερολογίου Σχολικής Ζωής',`<p class="desc" style="margin-top:0">Για να καταχωριστούν δράσεις στο Ημερολόγιο Σχολικής Ζωής, πληκτρολογήστε τον κωδικό του.</p><input type="password" id="eu_pw" autofocus autocomplete="current-password" style="width:260px">`,
   {ok:'Ξεκλείδωμα',id:'dialog2',onOk:async()=>{await api('lifelog/unlock',{password:$('#eu_pw').value});S.lifelog.unlocked=true;ok=true;frame();res(true);}});d.addEventListener('close',()=>{if(!ok)res(false);},{once:true});});}
 async function llTransferIds(ids){if(!await ensureLifelogOpen())return;const j=await call('lifelog/transfer',{ids});if(!j)return;
- toast(j.count?`${plural(j.count,'δράση πέρασε','δράσεις πέρασαν')} στο Ημερολόγιο Σχολικής Ζωής.`+(j.skipped?`\n${j.skipped} είχαν ήδη περάσει ή είναι ακυρωμένες.`:''):'Καμία δράση δεν χρειαζόταν μεταφορά (είχαν ήδη περάσει ή είναι ακυρωμένες).',false,j.count?{label:'Προβολή',run:()=>go('lifelog')}:null);await refreshAfterChange();}
+ toast(j.count?`📘 ${plural(j.count,'δράση καταχωρίστηκε','δράσεις καταχωρίστηκαν')} στο Ημερολόγιο Σχολικής Ζωής.`+(j.skipped?`\n${j.skipped} είχαν ήδη καταχωριστεί ή είναι ακυρωμένες.`:''):'Καμία δράση δεν χρειαζόταν καταχώριση (είχαν ήδη καταχωριστεί ή είναι ακυρωμένες).',false,j.count?{label:'Προβολή',run:()=>go('lifelog')}:null);await refreshAfterChange();}
 async function llFromAction(r){if(!await ensureLifelogOpen())return;const j=await call('lifelog/draft',{id:r.id});if(!j)return;
- llForm(null,{text:j.text,date:j.date,source:r.id,title:'Πέρασμα στο Ημερολόγιο: '+r.title});}
+ llForm(null,{text:j.text,date:j.date,source:r.id,title:'📘 Καταχώριση στο Ημερολόγιο Σχολικής Ζωής'});}
 function rowHtml(r,o={}){const d=dt(r.action_date),today=r.action_date===S.today;
  const meta=[r.start_time?`<span>${ico('clock')}${esc(timeText(r))}</span>`:'',r.class_group?`<span>${ico('users')}${esc(r.class_group)}</span>`:'',r.location?`<span>${ico('pin')}${esc(r.location)}</span>`:'',
   `<span>${catHtml(r.category)}</span>`,r.internal?'<span class="tag int">🔒 εσωτερική</span>':'',r.milestone?'<span class="tag ms">📌 ορόσημο</span>':''].filter(Boolean).join('');
- const cal=calOn()?(calAllowed(r)?(r.calendar_flag==='Περάστηκε'?`<span class="calst" title="Έχει περαστεί στο ημερολόγιο" style="color:var(--ok)">${ico('check','width:16px;height:16px')}</span>`:'<span class="calst" title="Δεν έχει περαστεί στο ημερολόγιο" style="color:#C5A13A">○</span>'):'<span class="calst" title="Δεν εξάγεται σε ημερολόγιο" style="color:var(--faint)">—</span>'):'<span></span>';
  return `<div class="it ${r.status==='Ολοκληρώθηκε'?'done':''} ${r.status==='Ακυρώθηκε'?'cancel':''} ${ui.open===r.id?'sel':''}" data-id="${r.id}" style="--c:${colorOf(r.category)}">
   ${o.noCheck?'':`<input type="checkbox" class="ck" data-ck="${r.id}" ${ui.checked.has(r.id)?'checked':''} title="Επιλογή">`}
   <div class="dbox ${today?'today':''}"><b>${d.getDate()}</b><small>${today?'σήμερα':DOW3[d.getDay()]+' '+MONS[d.getMonth()]}</small></div>
   <div style="min-width:0"><div class="tt">${esc(r.title)}</div><div class="mt">${meta}</div></div>
   ${o.noCheck?pill(r.status):`<button class="pill s${stIdx(r.status)}" data-st="${r.id}" title="Αλλαγή κατάστασης"><span class="dot"></span>${esc(r.status)}</button>`}
-  ${o.noMore?'':`<span class="marks">${cal}${llMark(r)}</span>`}${o.noMore?'':`<button class="more" data-more="${r.id}" title="Ενέργειες">${ico('dots')}</button>`}</div>`;}
+  ${o.noMore?'':`<span class="marks">${llMark(r)}${pubMark(r)}</span>`}${o.noMore?'':`<button class="more" data-more="${r.id}" title="Ενέργειες">${ico('dots')}</button>`}</div>`;}
 function drawList(){
  if(!$('#a_main'))return;
  for(const t of TABS){const n=ui.all.filter(r=>inTab(r,t[0])&&(!ui.f.date||r.action_date===ui.f.date)).length,el=$(`[data-n="${t[0]}"]`);if(el)el.textContent=n;}
@@ -386,14 +400,14 @@ function bindRows(root,rows){
  root.querySelectorAll('[data-more]').forEach(b=>b.onclick=e=>{e.stopPropagation();actionMenu(b,byId(b.dataset.more));});}
 function statusMenu(anchor,ids){menu(anchor,S.statuses.map(s=>({label:s,run:()=>bulk(ids,{status:s})})));}
 function actionMenu(anchor,r){const it=[{label:'Επεξεργασία',icon:'edit',run:()=>actionForm(r)},{label:'Αντιγραφή ως νέα',icon:'copy',run:()=>dupAction(r)}];
- if(calOn()&&calAllowed(r))it.push(r.calendar_flag==='Περάστηκε'?{label:'Δεν έχει περαστεί στο ημερολόγιο',icon:'cal',run:()=>bulk([r.id],{calendar_flag:'Δεν περάστηκε'})}:{label:'Περάστηκε στο ημερολόγιο',icon:'cal',run:()=>bulk([r.id],{calendar_flag:'Περάστηκε'})});
- const lf=r.lifelog_flag||'Να περάσει';it.push('-');
- if(lf!=='Περάστηκε'&&r.status!=='Ακυρώθηκε')it.push({label:'Πέρασμα στο Ημερολόγιο Ζωής…',icon:'book',run:()=>llFromAction(r)});
- if(lf==='Δεν περνάει')it.push({label:'Να περάσει στο Ημερολόγιο Ζωής',icon:'book',run:()=>bulk([r.id],{lifelog_flag:'Να περάσει'})});
- if(lf==='Να περάσει')it.push({label:'Να μην περάσει στο Ημερολόγιο Ζωής',icon:'book',run:()=>bulk([r.id],{lifelog_flag:'Δεν περνάει'})});
+  const lf=r.lifelog_flag||'Να περάσει';it.push('-');
+ if(lf!=='Περάστηκε'&&r.status!=='Ακυρώθηκε')it.push({label:'📘 Καταχώριση στο Ημερολόγιο Ζωής…',run:()=>llFromAction(r)});
+ if(lf==='Δεν περνάει')it.push({label:'📘 Να καταχωριστεί',run:()=>bulk([r.id],{lifelog_flag:'Να περάσει'})});
+ if(lf==='Να περάσει')it.push({label:'📘 Να μην καταχωριστεί',run:()=>bulk([r.id],{lifelog_flag:'Δεν περνάει'})});
+ if(calOn()&&calAllowed(r))it.push(r.calendar_flag==='Περάστηκε'?{label:'🌐 Σημείωση: δεν έχει δημοσιευτεί',run:()=>bulk([r.id],{calendar_flag:'Δεν περάστηκε'})}:{label:'🌐 Σημείωση: δημοσιεύτηκε',run:()=>bulk([r.id],{calendar_flag:'Περάστηκε'})});
  it.push('-',{label:'Διαγραφή',icon:'trash',danger:true,run:()=>deleteActions([r])});menu(anchor,it);}
 async function bulk(ids,ch){const j=await call('actions/bulk',{ids,...ch});if(!j)return;
- toast(ids.length===1&&!j.skipped?'Η δράση ενημερώθηκε.':`Ενημερώθηκαν ${j.updated} δράσεις.`+(j.skipped?`\n${j.skipped} δεν εξάγονται σε ημερολόγιο και παραλείφθηκαν.`:''));if(ch.lifelog_flag==='Περάστηκε')toast('Σημειώθηκαν ως «περάστηκαν». Για να γραφτεί και η καταγραφή, χρησιμοποιήστε «Πέρασμα στο Ημερολόγιο Ζωής».');await refreshAfterChange();}
+ toast(ids.length===1&&!j.skipped?'Η δράση ενημερώθηκε.':`Ενημερώθηκαν ${j.updated} δράσεις.`+(j.skipped?`\n${j.skipped} δεν δημοσιεύονται (κανόνες κατηγορίας) και παραλείφθηκαν.`:''));if(ch.lifelog_flag==='Περάστηκε')toast('Σημειώθηκαν ως «καταχωρίστηκαν». Για να γραφτεί και η καταγραφή, χρησιμοποιήστε «📘 Καταχώριση στο Ημερολόγιο Ζωής».');await refreshAfterChange();}
 async function refreshAfterChange(){if(page==='actions')await loadActions();else if(page==='home')await pHome();else if(page==='guide')await loadGuide();
  if(ui.open){const r=ui.all.concat(ui.rows,ui.homeNext||[]).find(x=>x.id===ui.open);if(r&&page!=='home')openDrawer(r);else closeDrawer();}}
 async function deleteActions(rows){if(!rows.length)return;
@@ -406,12 +420,12 @@ async function deleteActions(rows){if(!rows.length)return;
 function dupAction(r){actionForm({...r,id:null,title:r.title+' (αντίγραφο)',status:'Προγραμματισμένη',calendar_flag:'Δεν περάστηκε',lifelog_flag:null},null,'Αντιγραφή δράσης');}
 function renderSel(){const n=ui.checked.size,el=$('#selbar');
  if(!n||page!=='actions'){el.innerHTML='';return;}
- el.innerHTML=`<div class="selbar"><b>${plural(n,'επιλεγμένη','επιλεγμένες')}</b><button data-sb="st">Κατάσταση ▾</button>${calOn()?'<button data-sb="cal">Ημερολόγιο ▾</button>':''}<button data-sb="ll">Ημερ. Ζωής ▾</button><button data-sb="del" class="dg">Διαγραφή</button><button data-sb="clr" title="Αποεπιλογή">✕</button></div>`;
+ el.innerHTML=`<div class="selbar"><b>${plural(n,'επιλεγμένη','επιλεγμένες')}</b><button data-sb="st">Κατάσταση ▾</button><button data-sb="ll" style="color:#9FE0DA">📘 Καταχώριση ▾</button>${calOn()?'<button data-sb="cal" style="color:#FFC58F">🌐 Δημοσίευση ▾</button>':''}<button data-sb="del" class="dg">Διαγραφή</button><button data-sb="clr" title="Αποεπιλογή">✕</button></div>`;
  const ids=()=>[...ui.checked];
  el.querySelector('[data-sb="st"]').onclick=e=>statusMenu(e.currentTarget,ids());
- el.querySelector('[data-sb="cal"]')&&(el.querySelector('[data-sb="cal"]').onclick=e=>menu(e.currentTarget,[{label:'Περάστηκαν στο ημερολόγιο',run:()=>bulk(ids(),{calendar_flag:'Περάστηκε'})},{label:'Δεν έχουν περαστεί',run:()=>bulk(ids(),{calendar_flag:'Δεν περάστηκε'})}]));
- el.querySelector('[data-sb="ll"]').onclick=e=>menu(e.currentTarget,[{label:'Πέρασμα τώρα στο Ημερολόγιο Ζωής',icon:'book',run:()=>llTransferIds(ids())},'-',
-  {label:'Να περάσουν',run:()=>bulk(ids(),{lifelog_flag:'Να περάσει'})},{label:'Να μην περάσουν',run:()=>bulk(ids(),{lifelog_flag:'Δεν περνάει'})},{label:'Σημείωση: έχουν ήδη περάσει',run:()=>bulk(ids(),{lifelog_flag:'Περάστηκε'})}]);
+ el.querySelector('[data-sb="cal"]')&&(el.querySelector('[data-sb="cal"]').onclick=e=>menu(e.currentTarget,[{label:'🌐 Σημείωση: δημοσιεύτηκαν',run:()=>bulk(ids(),{calendar_flag:'Περάστηκε'})},{label:'🌐 Σημείωση: δεν έχουν δημοσιευτεί',run:()=>bulk(ids(),{calendar_flag:'Δεν περάστηκε'})},'-',{label:'Εξαγωγή για δημοσίευση…',icon:'download',run:()=>{ui.scope='filters';ui.xtab='export';go('transfer');}}]));
+ el.querySelector('[data-sb="ll"]').onclick=e=>menu(e.currentTarget,[{label:'📘 Καταχώριση τώρα στο Ημερολόγιο Ζωής',run:()=>llTransferIds(ids())},'-',
+  {label:'Να καταχωριστούν',run:()=>bulk(ids(),{lifelog_flag:'Να περάσει'})},{label:'Να μην καταχωριστούν',run:()=>bulk(ids(),{lifelog_flag:'Δεν περνάει'})},{label:'Σημείωση: έχουν ήδη καταχωριστεί',run:()=>bulk(ids(),{lifelog_flag:'Περάστηκε'})}]);
  el.querySelector('[data-sb="del"]').onclick=()=>deleteActions(ui.rows.filter(r=>ui.checked.has(r.id)));
  el.querySelector('[data-sb="clr"]').onclick=()=>{ui.checked.clear();drawList();};}
 
@@ -423,10 +437,15 @@ function openDrawer(r){if(!r)return;ui.open=r.id;$$('.it.sel,.ev.sel').forEach(x
  d.innerHTML=`<div class="dh"><div class="row">${catHtml(r.category)}<button class="btn icon ghost right" id="dr_x" title="Κλείσιμο (Esc)">${ico('x')}</button></div><h2>${esc(r.title)}</h2>
   <div class="row" style="gap:6px">${pill(r.status)}${r.internal?'<span class="tag int">🔒 εσωτερικής χρήσης</span>':''}${r.milestone?'<span class="tag ms">📌 ορόσημο</span>':''}</div></div>
   <div class="db"><dl class="kv"><dt>Ημερομηνία</dt><dd><b>${longDate(r.action_date)}</b></dd>${r.start_time?`<dt>Ώρα</dt><dd>${esc(timeText(r))}</dd>`:''}${r.class_group?`<dt>Τάξη / τμήμα</dt><dd>${esc(r.class_group)}</dd>`:''}${r.location?`<dt>Τοποθεσία</dt><dd>${esc(r.location)}</dd>`:''}
-  ${calOn()?`<dt>Ημερολόγιο</dt><dd>${calAllowed(r)?(r.calendar_flag==='Περάστηκε'?'✓ Έχει περαστεί':'○ Δεν έχει περαστεί'):'Δεν εξάγεται σε ημερολόγιο'}</dd>`:''}<dt>Ημερολόγιο Ζωής</dt><dd>${LLF[r.lifelog_flag||'Να περάσει'].dr}</dd><dt>Σχολικό έτος</dt><dd>${esc(r.school_year)}</dd></dl>
-  ${r.description?`<div class="descr">${esc(r.description)}</div>`:'<p class="hint">Χωρίς περιγραφή.</p>'}${notes?`<p class="hint" style="margin-top:12px">${esc(notes)}</p>`:''}</div>
+<dt>Σχολικό έτος</dt><dd>${esc(r.school_year)}</dd></dl>
+  ${r.description?`<div class="descr">${esc(r.description)}</div>`:'<p class="hint">Χωρίς περιγραφή.</p>'}${(()=>{const lf=r.lifelog_flag||'Να περάσει',ps=pubState(r),web=feat('enable_website_export')&&r.export_website&&cf.website!==false;
+   return `<div class="dest dr"><section class="dcard in"><header><div class="ic">${ico('book')}</div><div><b>Ημερολόγιο Σχολικής Ζωής</b><small>Εσωτερικό αρχείο · μένει στο σχολείο</small></div></header>
+    <div class="st">${LLF[lf].dr}</div>${lf!=='Περάστηκε'&&r.status!=='Ακυρώθηκε'?`<button class="btn sm" id="dr_ll">${ico('book')}Καταχώριση…</button>`:''}</section>
+   <section class="dcard pub"><header><div class="ic">${ico('globe')}</div><div><b>Δημοσίευση</b><small>Το βλέπουν γονείς και κοινό</small></div></header>
+    ${feat('enable_website_export')?`<div class="st" style="font-weight:500">Ιστοσελίδα σχολείου: <b>${web?'ναι':'όχι'}</b></div>`:''}${calOn()?`<div class="st" style="font-weight:500">Ημερολόγιο Google/κινητών: <b>${PUB[ps]}</b></div>`:''}
+    ${calOn()&&calAllowed(r)?`<button class="btn sm" id="dr_cal">${r.calendar_flag==='Περάστηκε'?'Σημείωση: δεν έχει δημοσιευτεί':'✓ Σημείωση: δημοσιεύτηκε'}</button>`:''}</section></div>`;})()}
+  ${notes?`<p class="hint" style="margin-top:12px">${esc(notes)}</p>`:''}</div>
   <div class="df"><div class="row">${r.status!=='Ολοκληρώθηκε'?`<button class="btn ok grow" id="dr_done">${ico('check')}Ολοκληρώθηκε</button>`:`<button class="btn grow" id="dr_undone">Ξανά ως προγραμματισμένη</button>`}<button class="btn primary grow" id="dr_edit">${ico('edit')}Επεξεργασία</button></div>
-  <div class="row">${calOn()&&calAllowed(r)?`<button class="btn sm grow" id="dr_cal">${r.calendar_flag==='Περάστηκε'?'○ Δεν έχει περαστεί':'✓ Περάστηκε στο ημερολόγιο'}</button>`:''}${(r.lifelog_flag||'Να περάσει')!=='Περάστηκε'&&r.status!=='Ακυρώθηκε'?`<button class="btn sm grow" id="dr_ll">${ico('book')}Πέρασμα στο Ημερολόγιο Ζωής…</button>`:''}</div>
   <div class="row"><button class="btn sm grow" id="dr_dup">${ico('copy')}Αντιγραφή</button><button class="btn sm danger" id="dr_del">${ico('trash')}Διαγραφή</button></div></div>`;
  d.classList.add('open');
  $('#dr_x').onclick=closeDrawer;$('#dr_edit').onclick=()=>actionForm(r);$('#dr_dup').onclick=()=>dupAction(r);$('#dr_del').onclick=()=>deleteActions([r]);
@@ -473,19 +492,22 @@ async function actionForm(r,dateIso,title){
  <div class="field"><span>Κατηγορία</span><div class="catpick" id="x_cat">${S.categories.map(c=>`<button type="button" data-c="${esc(c)}" style="--c:${colorOf(c)}" class="${c===cat?'on':''}"><i style="background:${colorOf(c)}"></i>${esc(c)}</button>`).join('')}</div><div id="x_note" class="hint" style="color:var(--int);font-weight:600;margin-top:4px"></div></div>
  <div class="row"><label class="field grow"><span>Τάξη / τμήμα</span><input id="x_cg" list="dl_cg" value="${esc(r.class_group)}" placeholder="π.χ. Ε΄ και ΣΤ΄"></label><label class="field grow"><span>Τοποθεσία</span><input id="x_loc" list="dl_lc" value="${esc(r.location)}" placeholder="π.χ. Αίθουσα εκδηλώσεων"></label></div>
  <label class="field"><span>Περιγραφή / σημειώσεις</span><textarea id="x_desc" rows="4">${esc(r.description)}</textarea></label>
- <div class="row" style="align-items:flex-start;gap:18px"><div class="field"><span>Κατάσταση</span><div class="seg" id="x_status">${S.statuses.map(s=>`<button type="button" data-s="${esc(s)}" class="${s===r.status?'on':''}">${esc(s)}</button>`).join('')}</div></div>
- <div class="field"><span>Ημερολόγιο Σχολικής Ζωής</span><div class="seg" id="x_ll">${S.lifelog_flags.map(x=>`<button type="button" data-l="${esc(x)}">${esc(LLF[x].lbl)}</button>`).join('')}</div></div></div>
- ${calOn()||feat('enable_website_export')?`<details class="more2" id="x_more"><summary>Ημερολόγιο & δημοσίευση <span class="hint">(προαιρετικά)</span></summary>
-  ${calOn()?`<label class="sw"><span class="t"><b>Έχει περαστεί στο ημερολόγιο (Google/ICS)</b><small>Βοηθητική σήμανση για να ξέρετε τι έχετε ήδη περάσει.</small></span><input type="checkbox" id="x_cal" ${r.calendar_flag==='Περάστηκε'?'checked':''}></label>`:''}
-  ${feat('enable_google_calendar_export')?`<label class="sw"><span class="t"><b>Να εξάγεται σε Google Calendar</b></span><input type="checkbox" id="x_eg"></label>`:''}
-  ${feat('enable_website_export')?`<label class="sw"><span class="t"><b>Να εμφανίζεται στον πίνακα της ιστοσελίδας</b></span><input type="checkbox" id="x_ew"></label>`:''}</details>`:''}
+ <div class="field"><span>Κατάσταση</span><div class="seg" id="x_status">${S.statuses.map(s=>`<button type="button" data-s="${esc(s)}" class="${s===r.status?'on':''}">${esc(s)}</button>`).join('')}</div></div>
+ <div class="dest"><section class="dcard in"><header><div class="ic">${ico('book')}</div><div><b>Ημερολόγιο Σχολικής Ζωής</b><small>Εσωτερικό αρχείο · μένει στο σχολείο</small></div></header>
+  <div class="seg" id="x_ll">${S.lifelog_flags.map(x=>`<button type="button" data-l="${esc(x)}">${esc(LLF[x].lbl)}</button>`).join('')}</div>
+  <p class="hint" style="margin:8px 0 0">Η καταγραφή γράφεται όταν πατήσετε «Καταχώριση» (στα στοιχεία της δράσης ή μαζικά).</p></section>
+ ${calOn()||feat('enable_website_export')?`<section class="dcard pub"><header><div class="ic">${ico('globe')}</div><div><b>Δημοσίευση</b><small>Το βλέπουν γονείς και κοινό</small></div></header>
+  ${feat('enable_website_export')?`<label class="sw"><span class="t"><b>Στον πίνακα της ιστοσελίδας</b></span><input type="checkbox" id="x_ew"></label>`:''}
+  ${feat('enable_google_calendar_export')?`<label class="sw"><span class="t"><b>Στο ημερολόγιο Google</b></span><input type="checkbox" id="x_eg"></label>`:''}
+  ${calOn()?`<label class="sw"><span class="t"><b>Δημοσιεύτηκε στο ημερολόγιο Google/κινητών</b><small>Σημειώστε το όταν το έχετε ήδη περάσει.</small></span><input type="checkbox" id="x_cal" ${r.calendar_flag==='Περάστηκε'?'checked':''}></label>`:''}
+  <div class="hint" id="x_pubno" hidden style="font-weight:600;color:var(--int)">🔒 Η κατηγορία αυτή δεν δημοσιεύεται.</div></section>`:''}</div>
  <datalist id="dl_cg">${sg.cg.map(x=>`<option value="${esc(x)}">`).join('')}</datalist><datalist id="dl_lc">${sg.lc.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`,
- {wide:'min(780px,95vw)',ok:isNew?'Καταχώριση':'Αποθήκευση',onOk:async()=>{
+ {wide:'min(780px,95vw)',ok:'Αποθήκευση',onOk:async()=>{
   const a={id:isNew?null:r.id,action_date:$('#x_date').value,title:$('#x_title').value,category:cat,start_time:$('#x_st').value,end_time:$('#x_et').value,class_group:$('#x_cg').value,location:$('#x_loc').value,
    status:$('#x_status .on')?.dataset.s||S.statuses[0],lifelog_flag:$('#x_ll .on')?.dataset.l||null,calendar_flag:$('#x_cal')?.checked?'Περάστηκε':'Δεν περάστηκε',export_google:$('#x_eg')?$('#x_eg').checked:(r.export_google??true),export_website:$('#x_ew')?$('#x_ew').checked:(r.export_website??true),description:$('#x_desc').value};
   if(!a.title.trim()){$('#x_title').focus();throw Error('Συμπληρώστε τίτλο δράσης.');}if(!a.action_date)throw Error('Συμπληρώστε ημερομηνία.');
   const j=await api('actions/save',{action:a});sgCache=null;S.first_run=false;
-  toast(isNew?'Η δράση καταχωρίστηκε.':'Οι αλλαγές αποθηκεύτηκαν.',false,isNew&&page!=='actions'?{label:'Προβολή',run:()=>{Object.assign(ui.f,{search:'',category:'Όλες',status:'Όλες',calendar:'Όλες',lifelog:'Όλες',school_year:'Όλα'});delete ui.f.date;ui.tab='all';ui.view='list';go('actions').then(()=>openDrawer(j.action));}}:null);
+  toast(isNew?'Η δράση αποθηκεύτηκε.':'Οι αλλαγές αποθηκεύτηκαν.',false,isNew&&page!=='actions'?{label:'Προβολή',run:()=>{Object.assign(ui.f,{search:'',category:'Όλες',status:'Όλες',calendar:'Όλες',lifelog:'Όλες',school_year:'Όλα'});delete ui.f.date;ui.tab='all';ui.view='list';go('actions').then(()=>openDrawer(j.action));}}:null);
   if(page==='actions'&&ui.view==='month'){const dd=dt(j.action.action_date);ui.month=[dd.getFullYear(),dd.getMonth()];}
   const wasOpen=ui.open===j.id;await refreshAfterChange();if(wasOpen)openDrawer(j.action);}});
  let first=true;
@@ -493,7 +515,8 @@ async function actionForm(r,dateIso,title){
   if(eg){eg.checked=first&&r.export_google!==null?(!!r.export_google&&gA):gA;eg.disabled=!gA;}if(ew){ew.checked=first&&r.export_website!==null?(!!r.export_website&&wA):wA;ew.disabled=!wA;}first=false;
   const calOk=(gA&&(eg?eg.checked:false)&&feat('enable_google_calendar_export'))||(cf.ics!==false&&feat('enable_ics_export'));const c=$('#x_cal');if(c){c.disabled=!calOk;if(!calOk)c.checked=false;}
   const bl=[cf.website===false?'ιστοσελίδα':'',cf.google===false?'Google Calendar':'',cf.ics===false?'ICS':''].filter(Boolean);
-  $('#x_note').textContent=(cf.internal?'🔒 Εσωτερικής χρήσης. ':'')+(bl.length?'Δεν εξάγεται σε: '+bl.join(', ')+'.':'');};
+  $('#x_note').textContent=(cf.internal?'🔒 Εσωτερικής χρήσης. ':'')+(bl.length?'Δεν δημοσιεύεται σε: '+bl.join(', ')+'.':'');
+  const none=!wA&&!gA&&cf.ics===false;if($('#x_pubno')){$('#x_pubno').hidden=!none;$$('.dcard.pub .sw').forEach(x=>x.hidden=none);}};
  $$('#x_cat [data-c]').forEach(b=>b.onclick=()=>{cat=b.dataset.c;$$('#x_cat [data-c]').forEach(x=>x.classList.toggle('on',x===b));apply();});
  $$('#x_status [data-s]').forEach(b=>b.onclick=()=>$$('#x_status [data-s]').forEach(x=>x.classList.toggle('on',x===b)));
  let llTouched=!!r.lifelog_flag;const llDef=()=>cfgOf(cat).lifelog===false?'Δεν περνάει':'Να περάσει';
@@ -563,10 +586,10 @@ async function pLifelog(){
  $('#l_lock')&&($('#l_lock').onclick=async()=>{await call('lifelog/lock');S.lifelog.unlocked=false;pLifelog();});$('#l_new').onclick=()=>llForm(null);
  $('#l_pr').onclick=async()=>{const q=llQuery();const j=await call('lifelog/report',q);if(j)showPreview('#l_prev',j,()=>api('lifelog/report',{...q,toolbar:true}));};
  $('#l_more').onclick=e=>menu(e.currentTarget,[{label:'Εισαγωγή από αρχείο Word ή Excel…',icon:'upload',run:async()=>{const f=await pickFile('.docx,.xlsx,.csv');if(f)llImport(f);}},
-  {label:'Βασικές φράσεις…',icon:'list',run:()=>phrasesEditor()},{label:'Μεταφορά ολοκληρωμένων δράσεων',icon:'swap',run:llTransfer},'-',{label:'Ρυθμίσεις κωδικού',icon:'gear',run:llSettings}]);
+  {label:'Βασικές φράσεις…',icon:'list',run:()=>phrasesEditor()},{label:'Καταχώριση ολοκληρωμένων δράσεων',icon:'swap',run:llTransfer},'-',{label:'Ρυθμίσεις κωδικού',icon:'gear',run:llSettings}]);
  await loadLL();}
 const llQuery=()=>({search:ui.ll.search,date_from:ui.ll.from,date_to:ui.ll.to,school_year:ui.ll.year==='Όλα'?'':ui.ll.year});
-async function llTransfer(){if(!await confirmBox('Οι ολοκληρωμένες δράσεις που είναι σημειωμένες «Να περάσει» στο Ημερολόγιο Σχολικής Ζωής θα γίνουν καταγραφές.\nΌσες έχουν ήδη περάσει ή είναι σημειωμένες «Δεν περνάει» παραλείπονται.','Μεταφορά'))return;const j=await call('lifelog/transfer',{});if(j){toast(`Μεταφέρθηκαν ${plural(j.count,'καταγραφή','καταγραφές')}.`);loadLL();}}
+async function llTransfer(){if(!await confirmBox('Οι ολοκληρωμένες δράσεις που είναι σημειωμένες «Να καταχωριστεί» θα γίνουν καταγραφές του Ημερολογίου.\nΌσες έχουν ήδη καταχωριστεί ή είναι «Δεν καταχωρίζεται» παραλείπονται.','Καταχώριση'))return;const j=await call('lifelog/transfer',{});if(j){toast(`📘 Καταχωρίστηκαν ${plural(j.count,'δράση','δράσεις')}.`);loadLL();}}
 async function loadLL(){const j=await api('lifelog/list',llQuery());
  const ys=[...new Set([...S.school_years,...j.years,ui.ll.year].filter(y=>y&&y!=='Όλα'))].sort().reverse();
  const sel=$('#l_y');if(sel){sel.innerHTML=opt('Όλα','Όλα τα έτη',ui.ll.year)+ys.map(y=>opt(y,'Έτος '+y,ui.ll.year)).join('');sel.disabled=!!(ui.ll.from||ui.ll.to);sel.title=sel.disabled?'Ισχύει η περίοδος Από–έως':'Σχολικό έτος';}
@@ -605,8 +628,8 @@ function llForm(r,o={}){const isNew=!r;r=r||{log_date:o.date||S.today,descriptio
   <p class="hint" style="margin:-4px 0 0">Οι αγκύλες [ … ] είναι κενά: όταν προσθέτετε μια φράση, επιλέγεται το πρώτο κενό· απλώς πληκτρολογήστε. Για το επόμενο κενό κάντε διπλό κλικ πάνω του.</p></div>
   <aside class="sugg" id="ll_sg"><div class="tabs" style="margin:0 0 2px"><button type="button" data-st="hist">Προηγούμενα έτη <span class="n" id="ll_nh"></span></button><button type="button" data-st="phr">Βασικές φράσεις <span class="n" id="ll_np"></span></button></div>
    <input type="search" id="ll_sq" placeholder="Αναζήτηση…"><div class="hint" id="ll_sgh"></div><div id="ll_sl"></div></aside></div>`,
- {wide:'min(1180px,96vw)',ok:o.source?'Πέρασμα στο Ημερολόγιο':'Αποθήκευση',onOk:async()=>{await api('lifelog/save',{entry:{id:isNew?null:r.id,log_date:$('#ll_d').value,description:$('#ll_t').value,source_action_id:o.source||null}});
-  toast(o.source?'Η δράση πέρασε στο Ημερολόγιο Σχολικής Ζωής.':'Αποθηκεύτηκε.');if(page==='lifelog')loadLL();else refreshAfterChange();}});
+ {wide:'min(1180px,96vw)',ok:o.source?'Καταχώριση':'Αποθήκευση',onOk:async()=>{await api('lifelog/save',{entry:{id:isNew?null:r.id,log_date:$('#ll_d').value,description:$('#ll_t').value,source_action_id:o.source||null}});
+  toast(o.source?'📘 Η δράση καταχωρίστηκε στο Ημερολόγιο Σχολικής Ζωής.':'Αποθηκεύτηκε.');if(page==='lifelog')loadLL();else refreshAfterChange();}});
  d.addEventListener('keydown',e=>{if(e.ctrlKey&&(e.key==='s'||e.key==='σ')){e.preventDefault();d.querySelector('[data-ok]').click();}});
  const ta=$('#ll_t');
  ta.addEventListener('dblclick',()=>{const v=ta.value,p=ta.selectionStart,i=v.lastIndexOf('[',p),j=v.indexOf(']',p-1);if(i>=0&&j>i&&!v.slice(i,j).includes('\n')&&!v.slice(i+1,p).includes(']'))ta.setSelectionRange(i,j+1);});
@@ -670,7 +693,7 @@ function llSettings(){const L=S.lifelog;
 /* ================================================================ ΕΚΤΥΠΩΣΕΙΣ */
 const REPS=[['all','Λίστα δράσεων','Όλες οι δράσεις της περιόδου, με περιγραφή.','list'],['all_by_month','Ανά μήνα','Η ίδια λίστα, χωρισμένη σε μήνες.','cal'],
  ['by_category','Ανά κατηγορία','Ομαδοποίηση κατά κατηγορία.','table'],['scheduled','Προγραμματισμένες','Όσες δεν έχουν γίνει ακόμη.','clock'],['completed','Ολοκληρωμένες','Απολογισμός: όσες έγιναν.','check'],
- ['calendar','Έλεγχος ημερολογίου','Όσες δεν έχουν περαστεί στο Google/ICS.','alert'],['guide','Οδηγός Ημερών','Οι ημέρες του οδηγού για το έτος.','guide'],['filters','Όπως στη λίστα Δράσεων','Με τα φίλτρα και την αναζήτηση της σελίδας Δράσεις.','filter']];
+ ['calendar','Έλεγχος δημοσίευσης','Όσες δεν έχουν δημοσιευτεί στο ημερολόγιο Google/κινητών.','alert'],['guide','Οδηγός Ημερών','Οι ημέρες του οδηγού για το έτος.','guide'],['filters','Όπως στη λίστα Δράσεων','Με τα φίλτρα και την αναζήτηση της σελίδας Δράσεις.','filter']];
 function pReports(){
  const R=ui.rep;if(!R.school_year)R.school_year=S.current_school_year;if(!R.categories)R.categories=[...S.categories];R.categories=R.categories.filter(c=>S.categories.includes(c));
  const ms=(()=>{const y=+R.school_year.slice(0,4),o=[];for(let i=0;i<12;i++){const m=(8+i)%12,yy=y+(i>=4?1:0);o.push([`${yy}-${String(m+1).padStart(2,'0')}`,MON[m]+' '+yy]);}return o;})();
@@ -720,9 +743,9 @@ function drawExport(){
   <label class="${ui.scope==='year'?'on':''}"><input type="radio" name="sc" value="year" ${ui.scope==='year'?'checked':''}> Όλες του σχολικού έτους <select id="x_year" style="margin-left:6px">${S.school_years.map(y=>opt(y,y,ui.expYear)).join('')}</select></label>
   <label class="${ui.scope==='filters'?'on':''}"><input type="radio" name="sc" value="filters" ${ui.scope==='filters'?'checked':''}> Όπως εμφανίζονται στη σελίδα Δράσεις <span class="hint">(${esc(filterSummary())})</span></label>
   <label class="${ui.scope==='all'?'on':''}"><input type="radio" name="sc" value="all" ${ui.scope==='all'?'checked':''}> Όλες, από όλα τα έτη</label></div></div>
- <div class="card"><h2>2. Πού θα πάνε;</h2><p class="desc">Οι κανόνες κάθε κατηγορίας εφαρμόζονται αυτόματα: π.χ. οι εσωτερικές δράσεις δεν εξάγονται σε ημερολόγια ή ιστοσελίδα.</p>
+ <div class="card"><h2>2. Πού θα πάνε; <span class="dtag pub" style="vertical-align:3px">🌐 Δημοσίευση</span></h2><p class="desc">Οι κανόνες κάθε κατηγορίας εφαρμόζονται αυτόματα: π.χ. οι εσωτερικές δράσεις δεν εξάγονται σε ημερολόγια ή ιστοσελίδα.</p>
   <div class="tiles">${ex.map(e=>`<button class="tile" data-exp="${e[0]}"><div class="ic">${ico(e[4])}</div>${e[5]?'<span class="rec">Συνιστάται</span>':''}<b>${e[2]}</b><span>${e[3]}</span></button>`).join('')}</div>
-  ${calOn()?`<div class="row" style="margin-top:14px"><button class="btn sm" id="x_mark">${ico('check')}Σήμανση «περάστηκαν στο ημερολόγιο»</button><span class="hint">για τις δράσεις του βήματος 1 που δεν έχουν σημειωθεί</span></div>`:''}</div>`
+  ${calOn()?`<div class="row" style="margin-top:14px"><button class="btn sm" id="x_mark">${ico('check')}Σήμανση «δημοσιεύτηκαν»</button><span class="hint">για τις δράσεις του βήματος 1 που δεν έχουν σημειωθεί</span></div>`:''}</div>`
  :'<div class="card"><p class="muted">Όλες οι εξαγωγές είναι απενεργοποιημένες. Ενεργοποιήστε τις από Ρυθμίσεις → Λειτουργίες.</p></div>';
  $$('input[name=sc]').forEach(r=>r.onchange=()=>{ui.scope=r.value;$$('.radios label').forEach(l=>l.classList.toggle('on',l.contains(r)));});
  $('#x_year')&&($('#x_year').onchange=e=>{ui.expYear=e.target.value;ui.scope='year';drawExport();});
@@ -730,10 +753,10 @@ function drawExport(){
 function exportFilters(){if(ui.scope==='filters')return serverFilters();if(ui.scope==='all')return {school_year:'Όλα'};return {school_year:ui.expYear||S.current_school_year};}
 async function doExport(kind){const j=await call('export',{kind,filters:exportFilters()});if(!j)return;if(!await saveFile(b64toBlob(j.data,j.mime),j.filename))return;
  toast(`Εξήχθησαν ${plural(j.count,'δράση','δράσεις')}.`+(j.skipped?`\n${j.skipped} παραλείφθηκαν λόγω κανόνων κατηγορίας ή επιλογής δράσης.`:''));
- if(j.pending_ids?.length&&await confirmBox(`Να σημειωθούν ως «περάστηκαν στο ημερολόγιο» οι ${j.pending_ids.length} δράσεις που μόλις εξήχθησαν;\n\nΈτσι θα ξέρετε τι έχετε ήδη περάσει.`,'Σήμανση')){const r=await call('actions/bulk',{ids:j.pending_ids,calendar_flag:'Περάστηκε'});if(r)toast(`Σημειώθηκαν ${r.updated} δράσεις.`);}}
+ if(j.pending_ids?.length&&await confirmBox(`Να σημειωθούν ως «δημοσιεύτηκαν» οι ${j.pending_ids.length} δράσεις που μόλις εξήχθησαν;\n\nΈτσι θα ξέρετε τι έχετε ήδη δημοσιεύσει.`,'Σήμανση')){const r=await call('actions/bulk',{ids:j.pending_ids,calendar_flag:'Περάστηκε'});if(r)toast(`Σημειώθηκαν ${r.updated} δράσεις.`);}}
 async function markExported(){const j=await api('actions/list',{filters:{...exportFilters(),calendar:'Δεν περάστηκε'}});const ids=j.rows.filter(r=>r.status!=='Ακυρώθηκε'&&calAllowed(r)).map(r=>r.id);
  if(!ids.length)return toast('Δεν υπάρχουν δράσεις που να χρειάζονται σήμανση.');
- if(await confirmBox(`Να σημειωθούν ${plural(ids.length,'δράση','δράσεις')} ως «περάστηκαν στο ημερολόγιο»;`,'Σήμανση')){const r=await call('actions/bulk',{ids,calendar_flag:'Περάστηκε'});if(r)toast(`Σημειώθηκαν ${r.updated} δράσεις.`);}}
+ if(await confirmBox(`Να σημειωθούν ${plural(ids.length,'δράση','δράσεις')} ως «δημοσιεύτηκαν»;`,'Σήμανση')){const r=await call('actions/bulk',{ids,calendar_flag:'Περάστηκε'});if(r)toast(`Σημειώθηκαν ${r.updated} δράσεις.`);}}
 function drawImport(){
  $('#x_body').innerHTML=`<div class="grid2"><div class="card"><h2>Πώς γίνεται</h2><div class="steps" style="margin-top:12px">
   <div><div class="grow"><b>Κατεβάστε το υπόδειγμα</b><div class="hint">Excel με τις στήλες και οδηγίες.</div></div><button class="btn sm" id="t_tpl">${ico('download')}Υπόδειγμα</button></div>
