@@ -22,6 +22,7 @@ HEADER_ALIASES = {
     'κατηγορία': 'category', 'κατηγορια': 'category', 'category': 'category',
     'τοποθεσία': 'location', 'τοποθεσια': 'location', 'location': 'location', 'χώρος': 'location', 'χωρος': 'location',
     'κατάσταση': 'status', 'κατασταση': 'status', 'status': 'status',
+    'ημερολόγιοζωής': 'lifelog_flag', 'ημερολογιοζωης': 'lifelog_flag', 'ημερολόγιοσχολικήςζωής': 'lifelog_flag', 'ημερολογιοσχολικηςζωης': 'lifelog_flag', 'lifelog': 'lifelog_flag',
     'calendar': 'calendar_flag', 'ημερολόγιο': 'calendar_flag', 'ημερολογιο': 'calendar_flag',
     'exportgoogle': 'export_google', 'εξαγωγήgoogle': 'export_google', 'εξαγωγηgoogle': 'export_google', 'googlecalendar': 'export_google',
     'exportwebsite': 'export_website', 'εξαγωγήιστοσελίδας': 'export_website', 'εξαγωγηιστοσελιδας': 'export_website', 'ιστοσελίδα': 'export_website', 'ιστοσελιδα': 'export_website',
@@ -298,6 +299,7 @@ def plan_import(db: core.Database, rows: list[dict]) -> dict:
             data = {'action_date': action_date, 'title': title, 'category': category, 'start_time': start, 'end_time': end,
                     'class_group': row.get('class_group', ''), 'location': row.get('location', ''), 'status': status,
                     'calendar_flag': flag, 'description': row.get('description', ''),
+                    'lifelog_flag': match_choice(row.get('lifelog_flag', ''), core.LIFELOG_FLAGS, '') or None,
                     'export_google': parse_bool(row.get('export_google', ''), bool(cfg.get('google', True))),
                     'export_website': parse_bool(row.get('export_website', ''), bool(cfg.get('website', True)))}
             rec = db.clean_action(data)
@@ -327,10 +329,10 @@ def _csv_bytes(header, rows) -> bytes:
 def app_csv(rows) -> bytes:
     """Πλήρες CSV (κατάλληλο για επανεισαγωγή)."""
     return _csv_bytes(['ημερομηνία', 'τίτλος', 'περιγραφή', 'τάξη/τμήμα', 'ώρα έναρξης', 'ώρα λήξης', 'κατηγορία', 'τοποθεσία',
-                       'κατάσταση', 'calendar', 'export_google', 'export_website'],
+                       'κατάσταση', 'calendar', 'export_google', 'export_website', 'ημερολόγιο ζωής'],
                       [[core.iso_to_display(r['action_date']), r['title'], r['description'], r['class_group'], r['start_time'],
                         r['end_time'], r['category'], r['location'], r['status'], r['calendar_flag'],
-                        '1' if r['export_google'] else '0', '1' if r['export_website'] else '0'] for r in rows])
+                        '1' if r['export_google'] else '0', '1' if r['export_website'] else '0', r.get('lifelog_flag', '')] for r in rows])
 
 
 def website_csv(rows) -> bytes:

@@ -17,7 +17,7 @@ import unicodedata
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-VERSION = '2.3.1'
+VERSION = '2.4.0'
 APP_NAME = 'Πρόγραμμα Δράσεων Σχολείου'
 APP_AUTHOR = 'Αρχική ιδέα – επιμέλεια: Σταμάτης Κοκολόγος | Υλοποίηση: Σταμάτης Κοκολόγος, με αξιοποίηση εργαλείων τεχνητής νοημοσύνης'
 DB_NAME = 'school_actions.db'
@@ -57,6 +57,8 @@ CATEGORY_REPLACEMENTS = {
 
 STATUSES = ['Προγραμματισμένη', 'Ολοκληρώθηκε', 'Ακυρώθηκε', 'Σε εκκρεμότητα']
 CALENDAR_FLAGS = ['Δεν περάστηκε', 'Περάστηκε']
+# Ημερολόγιο Σχολικής Ζωής: αν η δράση θα περάσει εκεί και αν έχει ήδη περάσει
+LIFELOG_FLAGS = ['Να περάσει', 'Περάστηκε', 'Δεν περνάει']
 DEFAULT_CURRENT_SCHOOL_YEAR = '2025-2026'
 INTERNAL_USE_CATEGORY = 'Εσωτερική Αξιολόγηση'
 
@@ -68,6 +70,7 @@ CATEGORY_CONFIG_DEFAULTS = {
     'google': True,     # Google Calendar CSV
     'ics': True,        # Αρχείο ημερολογίου ICS
     'reports': True,    # Εκτυπώσεις / αναφορές
+    'lifelog': True,    # προεπιλογή: οι δράσεις περνούν στο Ημερολόγιο Σχολικής Ζωής
     'icon': '',
     'color': '',        # χρώμα ένδειξης (#RRGGBB)· κενό = αυτόματο
 }
@@ -451,7 +454,7 @@ def verify_password(password: str, stored: str) -> bool:
 
 # ------------------------------------------------------------------ βάση δεδομένων
 ACTION_FIELDS = ('action_date', 'title', 'category', 'start_time', 'end_time', 'class_group', 'location',
-                 'status', 'calendar_flag', 'export_google', 'export_website', 'description', 'school_year')
+                 'status', 'calendar_flag', 'export_google', 'export_website', 'description', 'school_year', 'lifelog_flag')
 
 
 def now_iso() -> str:
@@ -518,6 +521,9 @@ class Database:
             cur.execute('ALTER TABLE actions ADD COLUMN export_google INTEGER NOT NULL DEFAULT 1')
         if 'export_website' not in cols:
             cur.execute('ALTER TABLE actions ADD COLUMN export_website INTEGER NOT NULL DEFAULT 1')
+        new_lifelog_col = 'lifelog_flag' not in cols
+        if new_lifelog_col:
+            cur.execute("ALTER TABLE actions ADD COLUMN lifelog_flag TEXT NOT NULL DEFAULT 'Να περάσει'")
         cur.execute("""CREATE TABLE IF NOT EXISTS life_log (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 log_date TEXT NOT NULL,
@@ -528,6 +534,9 @@ class Database:
         cur.execute("""CREATE UNIQUE INDEX IF NOT EXISTS idx_life_log_source_action
                 ON life_log(source_action_id) WHERE source_action_id IS NOT NULL""")
         cur.execute('CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT)')
+        if new_lifelog_col:  # δράσεις που έχουν ήδη μεταφερθεί με παλαιότερη έκδοση
+            cur.execute("""UPDATE actions SET lifelog_flag='Περάστηκε'
+                           WHERE id IN (SELECT source_action_id FROM life_log WHERE source_action_id IS NOT NULL)""")
         cur.execute('CREATE INDEX IF NOT EXISTS idx_actions_date ON actions(action_date)')
         defaults = {'school_name': 'Σχολική μονάδα', 'enable_calendar': '1', 'life_log_protection_enabled': '1',
                     'life_log_password': '', 'current_school_year': current_school_year_label()}
@@ -732,6 +741,7 @@ class Database:
         d['internal'] = is_internal(d['category'], cfg)
         d['icon'] = category_icon(d['category'], cfg)
         d['milestone'] = is_academic_milestone(d['category'], d['title'])
+        d['lifelog_flag'] = d.get('lifelog_flag') if d.get('lifelog_flag') in LIFELOG_FLAGS else LIFELOG_FLAGS[0]
         return d
 
     def list_actions(self, f: dict | None = None) -> list[dict]:
@@ -739,7 +749,7 @@ class Database:
         f = f or {}
         sql, params = 'SELECT * FROM actions WHERE 1=1', []
         search = fold(f.get('search') or '')
-        for key, col in (('category', 'category'), ('status', 'status'), ('calendar', 'calendar_flag'), ('school_year', 'school_year')):
+        for key, col in (('category', 'category'), ('status', 'status'), ('calendar', 'calendar_flag'), ('school_year', 'school_year'), ('lifelog', 'lifelog_flag')):
             v = f.get(key)
             if v and v not in ('Όλες', 'Όλα', '*'):
                 if isinstance(v, list):
@@ -803,7 +813,10 @@ class Database:
         sy = (data.get('school_year') or '').strip()
         if not valid_school_year_label(sy):
             sy = school_year_for_iso_date(action_date)
-        return {'action_date': action_date, 'title': title, 'category': category, 'start_time': start_time,
+        llf = data.get('lifelog_flag')
+        if llf not in LIFELOG_FLAGS:
+            llf = LIFELOG_FLAGS[0] if category_allows(category, 'lifelog', cfg) else 'Δεν περνάει'
+        return {'lifelog_flag': llf, 'action_date': action_date, 'title': title, 'category': category, 'start_time': start_time,
                 'end_time': end_time, 'class_group': (data.get('class_group') or '').strip(),
                 'location': (data.get('location') or '').strip(), 'status': status, 'calendar_flag': flag,
                 'export_google': 1 if eg else 0, 'export_website': 1 if ew else 0,
@@ -863,13 +876,15 @@ class Database:
             self.conn.commit()
             return int(cur.rowcount or 0)
 
-    def bulk_update(self, ids, status: str | None = None, calendar_flag: str | None = None) -> dict:
+    def bulk_update(self, ids, status: str | None = None, calendar_flag: str | None = None, lifelog_flag: str | None = None) -> dict:
         """Μαζική αλλαγή κατάστασης ή σήμανσης Calendar. Η σήμανση Calendar αγνοείται
         για δράσεις που δεν εξάγονται σε ημερολόγιο (κανόνες κατηγορίας ή επιλογή δράσης)."""
         if status is not None and status not in STATUSES:
             raise ValueError('Άγνωστη κατάσταση.')
         if calendar_flag is not None and calendar_flag not in CALENDAR_FLAGS:
             raise ValueError('Άγνωστη σήμανση Calendar.')
+        if lifelog_flag is not None and lifelog_flag not in LIFELOG_FLAGS:
+            raise ValueError('Άγνωστη σήμανση Ημερολογίου Σχολικής Ζωής.')
         rows = self.list_actions({'ids': ids})
         cfg = self.category_config()
         skipped = 0
@@ -886,6 +901,8 @@ class Database:
                     self.conn.execute('UPDATE actions SET status=?, updated_at=? WHERE id=?', (status, now, aid))
                 if calendar_flag is not None:
                     self.conn.execute('UPDATE actions SET calendar_flag=?, updated_at=? WHERE id=?', (calendar_flag, now, aid))
+                if lifelog_flag is not None:
+                    self.conn.execute('UPDATE actions SET lifelog_flag=?, updated_at=? WHERE id=?', (lifelog_flag, now, aid))
             self.conn.commit()
         return {'updated': len(targets), 'skipped': skipped}
 
@@ -920,6 +937,7 @@ class Database:
             'cancelled': sum(1 for r in rows if r['status'] == 'Ακυρώθηκε'),
             'overdue': sum(1 for r in rows if r['action_date'] < t and r['status'] in ('Προγραμματισμένη', 'Σε εκκρεμότητα')),
             'next': upcoming[:6],
+            'lifelog_pending': sum(1 for r in rows if r['status'] == 'Ολοκληρώθηκε' and r['lifelog_flag'] == 'Να περάσει'),
         }
 
     # ---------------------------------------------------------- Οδηγός Ημερών
@@ -1005,8 +1023,16 @@ class Database:
                 self.conn.execute('UPDATE life_log SET log_date=?, description=?, updated_at=? WHERE id=?', (log_date, desc, now, int(data['id'])))
                 lid = int(data['id'])
             else:
+                src = int(data['source_action_id']) if data.get('source_action_id') else None
+                if src is not None:
+                    if self.conn.execute('SELECT 1 FROM life_log WHERE source_action_id=?', (src,)).fetchone():
+                        raise ValueError('Η δράση έχει ήδη περάσει στο Ημερολόγιο Σχολικής Ζωής.')
+                    if not self.conn.execute('SELECT 1 FROM actions WHERE id=?', (src,)).fetchone():
+                        src = None
                 lid = int(self.conn.execute('INSERT INTO life_log(log_date, description, source_action_id, created_at, updated_at) VALUES(?,?,?,?,?)',
-                                            (log_date, desc, None, now, now)).lastrowid)
+                                            (log_date, desc, src, now, now)).lastrowid)
+                if src is not None:
+                    self.conn.execute("UPDATE actions SET lifelog_flag='Περάστηκε', updated_at=? WHERE id=?", (now, src))
             self.conn.commit()
         return lid
 
@@ -1106,46 +1132,75 @@ class Database:
                                         (int(r['id']), parse_date_to_iso(r['log_date']), str(r['description']), r.get('source_action_id'),
                                          r.get('created_at') or now_iso(), now_iso()))
                 n += cur.rowcount or 0
+                if cur.rowcount and r.get('source_action_id'):
+                    self.conn.execute("UPDATE actions SET lifelog_flag='Περάστηκε' WHERE id=?", (int(r['source_action_id']),))
             self.conn.commit()
         return n
 
     def lifelog_delete(self, ids) -> None:
         ids = [int(i) for i in ids]
+        if not ids:
+            return
+        q = ",".join("?" for _ in ids)
         with self.lock:
-            self.conn.execute(f'DELETE FROM life_log WHERE id IN ({",".join("?" for _ in ids)})', ids)
+            # Αν σβηστεί καταγραφή που προήλθε από δράση, η δράση ξαναγίνεται «Να περάσει».
+            self.conn.execute(f"""UPDATE actions SET lifelog_flag='Να περάσει' WHERE lifelog_flag='Περάστηκε' AND id IN
+                                  (SELECT source_action_id FROM life_log WHERE id IN ({q}) AND source_action_id IS NOT NULL)""", ids)
+            self.conn.execute(f'DELETE FROM life_log WHERE id IN ({q})', ids)
             self.conn.commit()
 
-    def lifelog_transfer_completed(self) -> int:
+    @staticmethod
+    def lifelog_text(r) -> str:
+        """Κείμενο καταγραφής για μια δράση."""
+        title = (r['title'] or '').strip()
+        sentence = 'Πραγματοποιήθηκε σχολική δράση' + (f' με τίτλο «{title}»' if title else '')
+        details = []
+        if (r['class_group'] or '').strip():
+            details.append(f"με συμμετοχή: {r['class_group'].strip()}")
+        if (r['location'] or '').strip():
+            details.append(f"στον χώρο: {r['location'].strip()}")
+        if (r['start_time'] or '').strip():
+            details.append('ώρα: ' + r['start_time'].strip() + (f" - {r['end_time'].strip()}" if (r['end_time'] or '').strip() else ''))
+        if details:
+            sentence += ', ' + ', '.join(details)
+        sentence += '.'
+        if (r['description'] or '').strip():
+            sentence += ' ' + r['description'].strip()
+        return sentence
+
+    def lifelog_transfer(self, ids=None) -> dict:
+        """Μεταφορά δράσεων στο Ημερολόγιο Σχολικής Ζωής.
+        Χωρίς ids: όλες οι ολοκληρωμένες που είναι «Να περάσει». Με ids: οι επιλεγμένες (όχι οι ακυρωμένες)."""
         with self.lock:
-            rows = self.conn.execute("""SELECT * FROM actions WHERE status='Ολοκληρώθηκε'
-                   AND id NOT IN (SELECT source_action_id FROM life_log WHERE source_action_id IS NOT NULL)
-                   ORDER BY action_date ASC, start_time ASC, id ASC""").fetchall()
-        count = 0
+            linked = {r[0] for r in self.conn.execute('SELECT source_action_id FROM life_log WHERE source_action_id IS NOT NULL')}
+            if ids is None:
+                rows = self.conn.execute("""SELECT * FROM actions WHERE status='Ολοκληρώθηκε' AND lifelog_flag='Να περάσει'
+                       ORDER BY action_date ASC, start_time ASC, id ASC""").fetchall()
+            else:
+                ids = [int(i) for i in ids]
+                rows = self.conn.execute(f"SELECT * FROM actions WHERE id IN ({','.join('?' for _ in ids)}) ORDER BY action_date ASC, start_time ASC, id ASC",
+                                         ids).fetchall() if ids else []
+        count = skipped = 0
         now = now_iso()
         with self.lock:
             for r in rows:
-                title = (r['title'] or '').strip()
-                sentence = 'Πραγματοποιήθηκε σχολική δράση' + (f' με τίτλο «{title}»' if title else '')
-                details = []
-                if (r['class_group'] or '').strip():
-                    details.append(f"με συμμετοχή: {r['class_group'].strip()}")
-                if (r['location'] or '').strip():
-                    details.append(f"στον χώρο: {r['location'].strip()}")
-                if (r['start_time'] or '').strip():
-                    details.append('ώρα: ' + r['start_time'].strip() + (f" - {r['end_time'].strip()}" if (r['end_time'] or '').strip() else ''))
-                if details:
-                    sentence += ', ' + ', '.join(details)
-                sentence += '.'
-                if (r['description'] or '').strip():
-                    sentence += ' ' + r['description'].strip()
+                if r['id'] in linked or r['status'] == 'Ακυρώθηκε':
+                    skipped += 1
+                    if r['id'] in linked and r['lifelog_flag'] != 'Περάστηκε':
+                        self.conn.execute("UPDATE actions SET lifelog_flag='Περάστηκε' WHERE id=?", (r['id'],))
+                    continue
                 try:
                     self.conn.execute('INSERT INTO life_log(log_date, description, source_action_id, created_at, updated_at) VALUES(?,?,?,?,?)',
-                                      (r['action_date'], sentence, int(r['id']), now, now))
+                                      (r['action_date'], self.lifelog_text(r), int(r['id']), now, now))
+                    self.conn.execute("UPDATE actions SET lifelog_flag='Περάστηκε', updated_at=? WHERE id=?", (now, r['id']))
                     count += 1
                 except sqlite3.IntegrityError:
-                    pass
+                    skipped += 1
             self.conn.commit()
-        return count
+        return {'count': count, 'skipped': skipped}
+
+    def lifelog_transfer_completed(self) -> int:
+        return self.lifelog_transfer()['count']
 
     # ---------------------------------------------------------- αντίγραφα
     def backup_to(self, target) -> None:

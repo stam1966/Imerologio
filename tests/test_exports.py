@@ -237,3 +237,37 @@ class SharedFolder(unittest.TestCase):
             self.assertIsNone(storage.find_data_root(Path(t)))
             self.assertTrue(storage.browse(str(root))['has_data'])
             self.assertEqual(storage.browse(str(root / 'data'))['data_root'], str(root))
+
+
+class ActionsToLifelog(Base):
+    def add(self, title, status='Ολοκληρώθηκε', **kw):
+        return self.db.save_action({'action_date': '2026-10-28', 'title': title, 'category': 'Εθνικές Επέτειοι', 'status': status, **kw})
+
+    def test_flags_transfer_delete_undo(self):
+        a = self.add('Παρέλαση')
+        b = self.add('Εσωτερική σύσκεψη', lifelog_flag='Δεν περνάει')
+        c = self.add('Αύριο', status='Προγραμματισμένη')
+        self.assertEqual(self.db.get_action(a)['lifelog_flag'], 'Να περάσει')
+        self.assertEqual(self.db.dashboard()['lifelog_pending'], 1)
+        self.assertEqual(self.db.lifelog_transfer(), {'count': 1, 'skipped': 0})  # μόνο η ολοκληρωμένη «Να περάσει»
+        self.assertEqual(self.db.get_action(a)['lifelog_flag'], 'Περάστηκε')
+        self.assertEqual(self.db.get_action(b)['lifelog_flag'], 'Δεν περνάει')
+        self.assertEqual(self.db.lifelog_transfer([a, c]), {'count': 1, 'skipped': 1})  # επιλεγμένες: και μη ολοκληρωμένη
+        self.assertEqual(len(self.db.list_actions({'lifelog': 'Περάστηκε'})), 2)
+        entry = next(r for r in self.db.lifelog_list() if r['source_action_id'] == a)
+        self.db.lifelog_delete([entry['id']])
+        self.assertEqual(self.db.get_action(a)['lifelog_flag'], 'Να περάσει')
+        self.db.lifelog_restore([entry])
+        self.assertEqual(self.db.get_action(a)['lifelog_flag'], 'Περάστηκε')
+
+    def test_manual_entry_from_action_and_category_default(self):
+        a = self.add('Επίσκεψη')
+        self.db.lifelog_save({'log_date': '2026-10-28', 'description': 'Δικό μου κείμενο.', 'source_action_id': a})
+        self.assertEqual(self.db.get_action(a)['lifelog_flag'], 'Περάστηκε')
+        with self.assertRaises(ValueError):
+            self.db.lifelog_save({'log_date': '2026-10-28', 'description': 'Ξανά.', 'source_action_id': a})
+        cats = self.db.categories(); cfg = self.db.category_config()
+        cfg['Εθνικές Επέτειοι']['lifelog'] = False
+        self.db.save_categories(cats, cfg, {})
+        self.assertEqual(self.db.get_action(self.add('Νέα'))['lifelog_flag'], 'Δεν περνάει')
+        self.assertEqual(self.db.bulk_update([a], lifelog_flag='Να περάσει')['updated'], 1)

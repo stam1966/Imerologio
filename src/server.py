@@ -104,7 +104,7 @@ def state():
         'school_name': d.school_name(), 'school_years': d.school_years(), 'current_school_year': d.current_school_year(),
         'categories': d.categories(), 'category_config': d.category_config(), 'icon_choices': core.CATEGORY_ICON_CHOICES,
         'palette': core.CATEGORY_COLORS,
-        'statuses': core.STATUSES, 'flags': core.CALENDAR_FLAGS, 'features': d.features(), 'report_types': reports.REPORT_TYPES,
+        'statuses': core.STATUSES, 'flags': core.CALENDAR_FLAGS, 'lifelog_flags': core.LIFELOG_FLAGS, 'features': d.features(), 'report_types': reports.REPORT_TYPES,
         'default_category': core.DEFAULT_ACTION_CATEGORY,
         'data': {'root': str(paths().root), 'source': APP['source'], 'db': str(paths().db),
                  'documents_default': str(storage.documents_dir() / storage.FOLDER_NAME)},
@@ -171,7 +171,7 @@ def a_actions_undelete(r):
 
 
 def a_actions_bulk(r):
-    return db().bulk_update(r.get('ids') or [], r.get('status'), r.get('calendar_flag'))
+    return db().bulk_update(r.get('ids') or [], r.get('status'), r.get('calendar_flag'), r.get('lifelog_flag'))
 
 
 def a_guide_list(r):
@@ -384,7 +384,16 @@ def a_lifelog_undelete(r):
 
 def a_lifelog_transfer(r):
     lifelog_guard()
-    return {'count': db().lifelog_transfer_completed()}
+    return db().lifelog_transfer(r.get('ids') if r.get('ids') is not None else None)
+
+
+def a_lifelog_draft(r):
+    """Προτεινόμενο κείμενο καταγραφής για μια δράση (πριν από τη μεταφορά της)."""
+    lifelog_guard()
+    a = db().get_action(int(r.get('id') or 0))
+    if not a:
+        raise ValueError('Η δράση δεν βρέθηκε.')
+    return {'text': db().lifelog_text(a), 'date': a['action_date']}
 
 
 def a_lifelog_report(r):
@@ -618,7 +627,7 @@ ACTIONS = {
     'guide/list': a_guide_list, 'guide/save': a_guide_save, 'guide/delete': a_guide_delete, 'guide/reset': a_guide_reset, 'guide/create': a_guide_create,
     'import/preview': a_import_preview, 'import/apply': a_import_apply, 'template': a_template, 'export': a_export, 'report': a_report,
     'lifelog/status': a_lifelog_status, 'lifelog/setup': a_lifelog_setup, 'lifelog/unlock': a_lifelog_unlock, 'lifelog/lock': a_lifelog_lock,
-    'lifelog/list': a_lifelog_list, 'lifelog/save': a_lifelog_save, 'lifelog/delete': a_lifelog_delete, 'lifelog/undelete': a_lifelog_undelete, 'lifelog/import/preview': a_lifelog_import_preview, 'lifelog/import/apply': a_lifelog_import_apply, 'lifelog/suggest': a_lifelog_suggest, 'lifelog/phrases': a_lifelog_phrases, 'lifelog/phrases/save': a_lifelog_phrases_save, 'lifelog/phrases/reset': a_lifelog_phrases_reset, 'lifelog/transfer': a_lifelog_transfer,
+    'lifelog/list': a_lifelog_list, 'lifelog/save': a_lifelog_save, 'lifelog/delete': a_lifelog_delete, 'lifelog/undelete': a_lifelog_undelete, 'lifelog/import/preview': a_lifelog_import_preview, 'lifelog/import/apply': a_lifelog_import_apply, 'lifelog/suggest': a_lifelog_suggest, 'lifelog/phrases': a_lifelog_phrases, 'lifelog/phrases/save': a_lifelog_phrases_save, 'lifelog/phrases/reset': a_lifelog_phrases_reset, 'lifelog/transfer': a_lifelog_transfer, 'lifelog/draft': a_lifelog_draft,
     'lifelog/report': a_lifelog_report, 'lifelog/settings': a_lifelog_settings,
     'backup/list': a_backup_list, 'backup/create': a_backup_create, 'backup/restore': a_backup_restore, 'backup/upload': a_backup_upload,
     'backup/download': a_backup_download, 'backup/current': a_backup_current, 'backup/settings': a_backup_settings,
