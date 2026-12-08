@@ -171,7 +171,7 @@ def a_actions_undelete(r):
 
 
 def a_actions_bulk(r):
-    return db().bulk_update(r.get('ids') or [], r.get('status'), r.get('calendar_flag'), r.get('lifelog_flag'))
+    return db().bulk_update(r.get('ids') or [], r.get('status'), r.get('calendar_flag'), r.get('lifelog_flag'), r.get('web_flag'))
 
 
 def a_guide_list(r):
@@ -258,7 +258,7 @@ def a_template(r):
 
 def a_export(r):
     rows = db().list_actions(r.get('filters') or {})
-    res = exports.export(db(), r.get('kind'), rows)
+    res = exports.export(db(), r.get('kind'), rows, only_new=bool(r.get('only_new')))
     res['data'] = b64(res['data'])
     return res
 

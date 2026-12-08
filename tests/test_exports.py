@@ -273,3 +273,24 @@ class ActionsToLifelog(Base):
         self.db.save_categories(cats, cfg, {})
         self.assertEqual(self.db.get_action(self.add('Νέα'))['lifelog_flag'], 'Δεν περνάει')
         self.assertEqual(self.db.bulk_update([a], lifelog_flag='Να περάσει')['updated'], 1)
+
+
+class OnlyNewExport(Base):
+    def test_only_new_google_and_website(self):
+        a = self.db.save_action({'action_date': '2026-12-01', 'title': 'Α', 'category': 'Εθνικές Επέτειοι'})
+        b = self.db.save_action({'action_date': '2026-12-02', 'title': 'Β', 'category': 'Εθνικές Επέτειοι'})
+        rows = self.db.list_actions({})
+        g = exports.export(self.db, 'google', rows, only_new=True)
+        self.assertEqual((g['count'], g['mark']), (2, 'calendar'))
+        self.db.bulk_update(g['pending_ids'], calendar_flag='Περάστηκε')
+        c = self.db.save_action({'action_date': '2026-12-03', 'title': 'Γ', 'category': 'Εθνικές Επέτειοι'})
+        g2 = exports.export(self.db, 'google', self.db.list_actions({}), only_new=True)
+        self.assertEqual((g2['count'], g2['already'], g2['pending_ids']), (1, 2, [c]))
+        w = exports.export(self.db, 'website', self.db.list_actions({}), only_new=True)
+        self.assertEqual((w['count'], w['mark']), (3, 'web'))
+        self.db.bulk_update(w['pending_ids'], web_flag='Δημοσιεύτηκε')
+        with self.assertRaises(ValueError):
+            exports.export(self.db, 'website', self.db.list_actions({}), only_new=True)
+        self.assertEqual(exports.export(self.db, 'website', self.db.list_actions({}))['count'], 3)  # «όλες» όταν ζητηθεί
+        self.assertEqual(self.db.get_action(a)['web_flag'], 'Δημοσιεύτηκε')
+        self.assertEqual(self.db.dashboard()['web_pending'], 0)

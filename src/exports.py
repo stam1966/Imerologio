@@ -433,8 +433,15 @@ EXPORTS = {
 }
 
 
-def export(db: core.Database, kind: str, rows: list[dict]) -> dict:
-    """Επιστρέφει {'data', 'filename', 'mime', 'count', 'skipped', 'pending_ids'}."""
+def _published(r, kind: str) -> bool:
+    if kind == 'website':
+        return r.get('web_flag') == 'Δημοσιεύτηκε'
+    return r.get('calendar_flag') == 'Περάστηκε'
+
+
+def export(db: core.Database, kind: str, rows: list[dict], only_new: bool = False) -> dict:
+    """Επιστρέφει {'data', 'filename', 'mime', 'count', 'skipped', 'pending_ids', 'mark', 'already'}.
+    only_new: μόνο όσες δεν έχουν σημειωθεί ως δημοσιευμένες (για να μη διπλασιάζονται στο Google ή στην ιστοσελίδα)."""
     if kind not in EXPORTS:
         raise ValueError('Άγνωστος τύπος εξαγωγής.')
     feature, rule, fn, prefix, ext, mime = EXPORTS[kind]
@@ -442,12 +449,22 @@ def export(db: core.Database, kind: str, rows: list[dict]) -> dict:
         raise ValueError('Η λειτουργία αυτή είναι απενεργοποιημένη από τις Ρυθμίσεις.')
     cfg = db.category_config()
     keep = [r for r in rows if core.row_allows(r, rule, cfg)]
+    publish = kind in ('google', 'ics', 'website')
+    already = 0
+    if publish and only_new:
+        before = len(keep)
+        keep = [r for r in keep if not _published(r, kind) and r['status'] != 'Ακυρώθηκε']
+        already = before - len(keep)
+        if not keep:
+            raise ValueError('Δεν υπάρχουν νέες δράσεις για δημοσίευση: όλες έχουν ήδη σημειωθεί ως δημοσιευμένες.'
+                             '\nΓια να ξαναβγάλετε και τις παλιές, ξετσεκάρετε «Μόνο όσες δεν έχουν δημοσιευτεί».')
     if not keep:
         raise ValueError('Δεν υπάρχουν δράσεις για εξαγωγή. Οι κατηγορίες ή οι δράσεις που δεν επιτρέπουν αυτή την εξαγωγή παραλείπονται.')
     data = ics(keep, db.school_name()) if kind == 'ics' else fn(keep)
-    pending = [r['id'] for r in keep if r['calendar_flag'] != 'Περάστηκε' and r['status'] != 'Ακυρώθηκε'] if kind in ('google', 'ics') else []
+    pending = [r['id'] for r in keep if not _published(r, kind) and r['status'] != 'Ακυρώθηκε'] if publish else []
     return {'data': data, 'filename': f"{prefix}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.{ext}", 'mime': mime,
-            'count': len(keep), 'skipped': len(rows) - len(keep), 'pending_ids': pending}
+            'count': len(keep), 'skipped': len(rows) - len(keep) - already, 'already': already, 'pending_ids': pending,
+            'mark': 'web' if kind == 'website' else ('calendar' if publish else '')}
 
 
 # ------------------------------------------------------------------ Ημερολόγιο Σχολικής Ζωής: εισαγωγή

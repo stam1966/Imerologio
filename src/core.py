@@ -17,7 +17,7 @@ import unicodedata
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-VERSION = '2.5.1'
+VERSION = '2.6.0'
 APP_NAME = 'Πρόγραμμα Δράσεων Σχολείου'
 APP_AUTHOR = 'Αρχική ιδέα – επιμέλεια: Σταμάτης Κοκολόγος | Υλοποίηση: Σταμάτης Κοκολόγος, με αξιοποίηση εργαλείων τεχνητής νοημοσύνης'
 DB_NAME = 'school_actions.db'
@@ -59,6 +59,8 @@ STATUSES = ['Προγραμματισμένη', 'Ολοκληρώθηκε', 'Α�
 CALENDAR_FLAGS = ['Δεν περάστηκε', 'Περάστηκε']
 # Ημερολόγιο Σχολικής Ζωής: αν η δράση θα περάσει εκεί και αν έχει ήδη περάσει
 LIFELOG_FLAGS = ['Να περάσει', 'Περάστηκε', 'Δεν περνάει']
+# Δημοσίευση στον πίνακα της ιστοσελίδας
+WEB_FLAGS = ['Δεν δημοσιεύτηκε', 'Δημοσιεύτηκε']
 DEFAULT_CURRENT_SCHOOL_YEAR = '2025-2026'
 INTERNAL_USE_CATEGORY = 'Εσωτερική Αξιολόγηση'
 
@@ -454,7 +456,7 @@ def verify_password(password: str, stored: str) -> bool:
 
 # ------------------------------------------------------------------ βάση δεδομένων
 ACTION_FIELDS = ('action_date', 'title', 'category', 'start_time', 'end_time', 'class_group', 'location',
-                 'status', 'calendar_flag', 'export_google', 'export_website', 'description', 'school_year', 'lifelog_flag')
+                 'status', 'calendar_flag', 'export_google', 'export_website', 'description', 'school_year', 'lifelog_flag', 'web_flag')
 
 
 def now_iso() -> str:
@@ -521,6 +523,8 @@ class Database:
             cur.execute('ALTER TABLE actions ADD COLUMN export_google INTEGER NOT NULL DEFAULT 1')
         if 'export_website' not in cols:
             cur.execute('ALTER TABLE actions ADD COLUMN export_website INTEGER NOT NULL DEFAULT 1')
+        if 'web_flag' not in cols:
+            cur.execute("ALTER TABLE actions ADD COLUMN web_flag TEXT NOT NULL DEFAULT 'Δεν δημοσιεύτηκε'")
         new_lifelog_col = 'lifelog_flag' not in cols
         if new_lifelog_col:
             cur.execute("ALTER TABLE actions ADD COLUMN lifelog_flag TEXT NOT NULL DEFAULT 'Να περάσει'")
@@ -742,6 +746,7 @@ class Database:
         d['icon'] = category_icon(d['category'], cfg)
         d['milestone'] = is_academic_milestone(d['category'], d['title'])
         d['lifelog_flag'] = d.get('lifelog_flag') if d.get('lifelog_flag') in LIFELOG_FLAGS else LIFELOG_FLAGS[0]
+        d['web_flag'] = d.get('web_flag') if d.get('web_flag') in WEB_FLAGS else WEB_FLAGS[0]
         return d
 
     def list_actions(self, f: dict | None = None) -> list[dict]:
@@ -749,7 +754,7 @@ class Database:
         f = f or {}
         sql, params = 'SELECT * FROM actions WHERE 1=1', []
         search = fold(f.get('search') or '')
-        for key, col in (('category', 'category'), ('status', 'status'), ('calendar', 'calendar_flag'), ('school_year', 'school_year'), ('lifelog', 'lifelog_flag')):
+        for key, col in (('category', 'category'), ('status', 'status'), ('calendar', 'calendar_flag'), ('school_year', 'school_year'), ('lifelog', 'lifelog_flag'), ('web', 'web_flag')):
             v = f.get(key)
             if v and v not in ('Όλες', 'Όλα', '*'):
                 if isinstance(v, list):
@@ -816,7 +821,8 @@ class Database:
         llf = data.get('lifelog_flag')
         if llf not in LIFELOG_FLAGS:
             llf = LIFELOG_FLAGS[0] if category_allows(category, 'lifelog', cfg) else 'Δεν περνάει'
-        return {'lifelog_flag': llf, 'action_date': action_date, 'title': title, 'category': category, 'start_time': start_time,
+        wf = data.get('web_flag') if data.get('web_flag') in WEB_FLAGS else WEB_FLAGS[0]
+        return {'lifelog_flag': llf, 'web_flag': wf, 'action_date': action_date, 'title': title, 'category': category, 'start_time': start_time,
                 'end_time': end_time, 'class_group': (data.get('class_group') or '').strip(),
                 'location': (data.get('location') or '').strip(), 'status': status, 'calendar_flag': flag,
                 'export_google': 1 if eg else 0, 'export_website': 1 if ew else 0,
@@ -876,13 +882,15 @@ class Database:
             self.conn.commit()
             return int(cur.rowcount or 0)
 
-    def bulk_update(self, ids, status: str | None = None, calendar_flag: str | None = None, lifelog_flag: str | None = None) -> dict:
+    def bulk_update(self, ids, status: str | None = None, calendar_flag: str | None = None, lifelog_flag: str | None = None, web_flag: str | None = None) -> dict:
         """Μαζική αλλαγή κατάστασης ή σήμανσης Calendar. Η σήμανση Calendar αγνοείται
         για δράσεις που δεν εξάγονται σε ημερολόγιο (κανόνες κατηγορίας ή επιλογή δράσης)."""
         if status is not None and status not in STATUSES:
             raise ValueError('Άγνωστη κατάσταση.')
         if calendar_flag is not None and calendar_flag not in CALENDAR_FLAGS:
             raise ValueError('Άγνωστη σήμανση Calendar.')
+        if web_flag is not None and web_flag not in WEB_FLAGS:
+            raise ValueError('Άγνωστη σήμανση δημοσίευσης στην ιστοσελίδα.')
         if lifelog_flag is not None and lifelog_flag not in LIFELOG_FLAGS:
             raise ValueError('Άγνωστη σήμανση Ημερολογίου Σχολικής Ζωής.')
         rows = self.list_actions({'ids': ids})
@@ -903,6 +911,8 @@ class Database:
                     self.conn.execute('UPDATE actions SET calendar_flag=?, updated_at=? WHERE id=?', (calendar_flag, now, aid))
                 if lifelog_flag is not None:
                     self.conn.execute('UPDATE actions SET lifelog_flag=?, updated_at=? WHERE id=?', (lifelog_flag, now, aid))
+                if web_flag is not None:
+                    self.conn.execute('UPDATE actions SET web_flag=?, updated_at=? WHERE id=?', (web_flag, now, aid))
             self.conn.commit()
         return {'updated': len(targets), 'skipped': skipped}
 
@@ -937,6 +947,7 @@ class Database:
             'cancelled': sum(1 for r in rows if r['status'] == 'Ακυρώθηκε'),
             'overdue': sum(1 for r in rows if r['action_date'] < t and r['status'] in ('Προγραμματισμένη', 'Σε εκκρεμότητα')),
             'next': upcoming[:6],
+            'web_pending': sum(1 for r in rows if row_allows(r, 'website', cfg) and r['web_flag'] != 'Δημοσιεύτηκε' and r['status'] != 'Ακυρώθηκε'),
             'lifelog_pending': sum(1 for r in rows if r['status'] == 'Ολοκληρώθηκε' and r['lifelog_flag'] == 'Να περάσει'),
         }
 
