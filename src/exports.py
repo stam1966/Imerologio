@@ -318,12 +318,20 @@ def plan_import(db: core.Database, rows: list[dict]) -> dict:
 
 
 # ------------------------------------------------------------------ εξαγωγές
-def _csv_bytes(header, rows) -> bytes:
+def _csv_bytes(header, rows, bom: bool = True) -> bytes:
     buf = io.StringIO(newline='')
     w = csv.writer(buf)
     w.writerow(header)
     w.writerows(rows)
-    return buf.getvalue().encode('utf-8-sig')
+    return buf.getvalue().encode('utf-8-sig' if bom else 'utf-8')
+
+
+def _us_time(hhmm: str) -> str:
+    """Ώρα όπως τη ζητά το Google Calendar στο CSV: 10:00 AM, 1:30 PM."""
+    try:
+        return datetime.strptime(hhmm, '%H:%M').strftime('%I:%M %p').lstrip('0')
+    except (TypeError, ValueError):
+        return hhmm or ''
 
 
 def app_csv(rows) -> bytes:
@@ -350,14 +358,15 @@ def _us_date(iso: str) -> str:
 
 
 def google_csv(rows) -> bytes:
-    """Μορφή εισαγωγής του Google Calendar (αγγλικές επικεφαλίδες, ημερομηνίες ΜΜ/ΗΗ/ΕΕΕΕ)."""
+    """Μορφή εισαγωγής του Google Calendar: αγγλικές επικεφαλίδες, ημερομηνίες ΜΜ/ΗΗ/ΕΕΕΕ, ώρες 10:00 AM,
+    UTF-8 χωρίς BOM, όπως το περιμένει το Google."""
     out = []
     for r in rows:
         st = r['start_time']
         et = r['end_time'] or core.default_end_time(st)
-        out.append([r['title'], _us_date(r['action_date']), st, _us_date(r['action_date']), et if st else '',
-                    'False' if st else 'True', r['description'], r['location']])
-    return _csv_bytes(['Subject', 'Start Date', 'Start Time', 'End Date', 'End Time', 'All Day Event', 'Description', 'Location'], out)
+        out.append([r['title'], _us_date(r['action_date']), _us_time(st) if st else '', _us_date(r['action_date']),
+                    _us_time(et) if st else '', 'False' if st else 'True', r['description'], r['location']])
+    return _csv_bytes(['Subject', 'Start Date', 'Start Time', 'End Date', 'End Time', 'All Day Event', 'Description', 'Location'], out, bom=False)
 
 
 def _ics_escape(text: str) -> str:

@@ -753,7 +753,17 @@ function drawExport(){
 function exportFilters(){if(ui.scope==='filters')return serverFilters();if(ui.scope==='all')return {school_year:'Όλα'};return {school_year:ui.expYear||S.current_school_year};}
 async function doExport(kind){const j=await call('export',{kind,filters:exportFilters()});if(!j)return;if(!await saveFile(b64toBlob(j.data,j.mime),j.filename))return;
  toast(`Εξήχθησαν ${plural(j.count,'δράση','δράσεις')}.`+(j.skipped?`\n${j.skipped} παραλείφθηκαν λόγω κανόνων κατηγορίας ή επιλογής δράσης.`:''));
+ if(kind==='google'||kind==='ics')await calGuide(kind,j.filename);
  if(j.pending_ids?.length&&await confirmBox(`Να σημειωθούν ως «δημοσιεύτηκαν» οι ${j.pending_ids.length} δράσεις που μόλις εξήχθησαν;\n\nΈτσι θα ξέρετε τι έχετε ήδη δημοσιεύσει.`,'Σήμανση')){const r=await call('actions/bulk',{ids:j.pending_ids,calendar_flag:'Περάστηκε'});if(r)toast(`Σημειώθηκαν ${r.updated} δράσεις.`);}}
+function calGuide(kind,name){return new Promise(res=>{
+ const d=modal('🌐 Πώς το περνάτε στο ημερολόγιο Google',`<ol style="margin:0 0 12px;padding-left:20px;line-height:1.8;max-width:600px">
+  <li>Ανοίξτε το <b>calendar.google.com</b> στον υπολογιστή (όχι από το κινητό).</li>
+  <li>Γρανάζι επάνω δεξιά → <b>Ρυθμίσεις</b> → αριστερά <b>Εισαγωγή και εξαγωγή</b>.</li>
+  <li><b>Επιλογή αρχείου από τον υπολογιστή σας</b> → το αρχείο <b>${esc(name)}</b>.</li>
+  <li>Διαλέξτε σε ποιο ημερολόγιο θα μπουν τα γεγονότα και πατήστε <b>Εισαγωγή</b>.</li></ol>
+  <div class="note warn" style="max-width:600px"><b>Μην ανοίξετε και μην αποθηκεύσετε το αρχείο στο Excel.</b> Το Excel το αλλάζει κατά την αποθήκευση και το Google δεν μπορεί πια να το διαβάσει. Ανεβάστε το όπως το έφτιαξε η εφαρμογή.</div>
+  ${kind==='google'?'<p class="hint" style="max-width:600px">Συμβουλή: η επιλογή «Ημερολόγιο (Google, Outlook, κινητό)» (.ics) είναι πιο αξιόπιστη από το CSV και, αν την ξαναεισαγάγετε αργότερα, ενημερώνει τα ίδια γεγονότα αντί να τα διπλασιάζει.</p>':''}`,
+ {cancel:'Εντάξει',id:'dialog2'});d.addEventListener('close',()=>res(),{once:true});});}
 async function markExported(){const j=await api('actions/list',{filters:{...exportFilters(),calendar:'Δεν περάστηκε'}});const ids=j.rows.filter(r=>r.status!=='Ακυρώθηκε'&&calAllowed(r)).map(r=>r.id);
  if(!ids.length)return toast('Δεν υπάρχουν δράσεις που να χρειάζονται σήμανση.');
  if(await confirmBox(`Να σημειωθούν ${plural(ids.length,'δράση','δράσεις')} ως «δημοσιεύτηκαν»;`,'Σήμανση')){const r=await call('actions/bulk',{ids,calendar_flag:'Περάστηκε'});if(r)toast(`Σημειώθηκαν ${r.updated} δράσεις.`);}}

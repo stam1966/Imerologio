@@ -117,7 +117,9 @@ class Export(Base):
         self.assertEqual(g['count'], 1)  # η μία δεν θέλει Google, η άλλη είναι εσωτερική
         rows = list(csv.reader(io.StringIO(g['data'].decode('utf-8-sig'))))
         self.assertEqual(rows[0][:3], ['Subject', 'Start Date', 'Start Time'])
-        self.assertEqual(rows[1][1], '10/28/2026'); self.assertEqual(rows[1][4], '11:00'); self.assertEqual(rows[1][5], 'False')
+        self.assertFalse(g['data'].startswith(b'\xef\xbb\xbf'))  # χωρίς BOM για το Google
+        self.assertEqual(rows[1][1], '10/28/2026'); self.assertEqual(rows[1][2], '10:00 AM'); self.assertEqual(rows[1][4], '11:00 AM'); self.assertEqual(rows[1][5], 'False')
+        self.assertEqual(exports._us_time('13:30'), '1:30 PM'); self.assertEqual(exports._us_time('00:15'), '12:15 AM')
         w = exports.export(self.db, 'website', self.rows)
         self.assertEqual(w['count'], 2)
         self.db.set_bool('enable_website_export', False)
