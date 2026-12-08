@@ -17,7 +17,7 @@ import unicodedata
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-VERSION = '2.6.1'
+VERSION = '2.6.2'
 APP_NAME = 'Πρόγραμμα Δράσεων Σχολείου'
 APP_AUTHOR = 'Αρχική ιδέα – επιμέλεια: Σταμάτης Κοκολόγος | Υλοποίηση: Σταμάτης Κοκολόγος, με αξιοποίηση εργαλείων τεχνητής νοημοσύνης'
 DB_NAME = 'school_actions.db'

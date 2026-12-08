@@ -80,7 +80,11 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;paddi
 .it .ck{opacity:.35}.it:hover .ck,.it .ck:checked,.anysel .it .ck{opacity:1}
 .dbox{text-align:center;line-height:1.1;border-radius:10px;padding:5px 0;background:#F2F5F4}.dbox b{display:block;font-size:18px}.dbox small{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase}.dbox.today{background:var(--brand);color:#fff}.dbox.today small{color:#D6ECE9}
 .tt{font-weight:650;line-height:1.3}.mt{display:flex;gap:4px 12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:3px}.mt span{display:inline-flex;gap:4px;align-items:center}.mt svg{width:14px;height:14px}
-.calst{width:24px;text-align:center;font-size:15px;display:inline-block;position:relative}.calst.pub{color:var(--pub)}button.pbtn{border:0;background:none;padding:2px 0;cursor:pointer;border-radius:6px;font:inherit}button.pbtn:hover{background:var(--pub-50)}
+.calst{width:24px;text-align:center;font-size:15px;display:inline-block;position:relative}.calst.pub{color:var(--pub)}.mpub{display:inline-flex;flex-direction:column;gap:3px;margin-left:4px;min-width:104px}.mpub.none{font-size:11.5px;color:var(--faint);flex-direction:row}
+.msw{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;border-radius:6px;padding:1px 4px}.msw:hover{background:var(--pub-50)}.msw.on{color:#9A4A06}
+.msw input{position:absolute;opacity:0;width:0;height:0}.msw i{width:26px;height:15px;border-radius:9px;background:#CBD3D0;position:relative;flex-shrink:0;transition:background .15s}
+.msw i::after{content:"";position:absolute;width:11px;height:11px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .15s;box-shadow:0 1px 2px #0003}.msw.on i{background:var(--pub)}.msw.on i::after{left:13px}.msw input:focus-visible+i{outline:2px solid var(--focus);outline-offset:2px}
+button.pbtn{border:0;background:none;padding:2px 0;cursor:pointer;border-radius:6px;font:inherit}button.pbtn:hover{background:var(--pub-50)}
 .pubsw{display:flex;gap:10px;align-items:center;padding:9px 10px;border:1px solid var(--pub-100);border-radius:10px;background:#fff;margin-top:8px;cursor:pointer}.pubsw.off{cursor:default;opacity:.75}
 .pubsw .t{flex:1}.pubsw .t b{display:block;font-weight:600}.pubsw .t small{color:var(--muted)}.pubsw.done .t small{color:var(--pub);font-weight:700}
 .pubsw .swl{font-size:12px;font-weight:700;color:var(--muted);min-width:24px;text-align:right}.pubsw.done .swl{color:var(--pub)}
@@ -373,10 +377,10 @@ function pubMenu(anchor,r){const it=[];
  if(webOk(r))it.push({label:(r.web_flag==='Δημοσιεύτηκε'?'☑':'☐')+'  Ιστοσελίδα: δημοσιεύτηκε',run:()=>bulk([r.id],{web_flag:r.web_flag==='Δημοσιεύτηκε'?'Δεν δημοσιεύτηκε':'Δημοσιεύτηκε'})});
  if(calOn()&&calAllowed(r))it.push({label:(r.calendar_flag==='Περάστηκε'?'☑':'☐')+'  Ημερολόγιο Google/κινητών: δημοσιεύτηκε',run:()=>bulk([r.id],{calendar_flag:r.calendar_flag==='Περάστηκε'?'Δεν περάστηκε':'Περάστηκε'})});
  if(it.length)menu(anchor,it);}
-function pubMark(r){const s=pubState(r),g='width:16px;height:16px';
- if(s==='done')return `<button class="calst pub pbtn" data-pub="${r.id}" title="🌐 Δημοσιεύτηκε — κλικ για αλλαγή">${ico('globe',g)}</button>`;
- if(s==='pend')return `<button class="calst pub soft due pbtn" data-pub="${r.id}" title="🌐 Δημοσίευση: εκκρεμεί${calOn()&&calAllowed(r)?' · Google/κινητά: '+calTxt(r).slice(2):''}${webOk(r)?' · Ιστοσελίδα: '+webTxt(r).slice(2):''} — κλικ για αλλαγή">${ico('globe',g)}<i class="dotw"></i></button>`;
- return `<span class="calst llm off" title="🌐 Δεν δημοσιεύεται" style="color:var(--faint)">${ico('globe',g)}</span>`;}
+function pubMark(r){const sw=(k,lbl,full,on)=>`<label class="msw ${on?'on':''}" title="${full}: ${on?'δημοσιεύτηκε':'δεν έχει δημοσιευτεί'} — κλικ για αλλαγή"><input type="checkbox" data-${k}="${r.id}" ${on?'checked':''}><i></i>${lbl}</label>`;
+ const out=[];if(webOk(r))out.push(sw('mw','Ιστοσελίδα','🌐 Ιστοσελίδα',r.web_flag==='Δημοσιεύτηκε'));
+ if(calOn()&&calAllowed(r))out.push(sw('mc','Ημερ. Google','🌐 Ημερολόγιο Google/κινητών',r.calendar_flag==='Περάστηκε'));
+ return out.length?`<span class="mpub">${out.join('')}</span>`:`<span class="mpub none" title="🌐 Δεν δημοσιεύεται">— δεν δημοσιεύεται</span>`;}
 async function ensureLifelogOpen(){if(!S.lifelog.protected||S.lifelog.unlocked)return true;
  return new Promise(res=>{let ok=false;const d=modal('Κωδικός Ημερολογίου Σχολικής Ζωής',`<p class="desc" style="margin-top:0">Για να καταχωριστούν δράσεις στο Ημερολόγιο Σχολικής Ζωής, πληκτρολογήστε τον κωδικό του.</p><input type="password" id="eu_pw" autofocus autocomplete="current-password" style="width:260px">`,
   {ok:'Ξεκλείδωμα',id:'dialog2',onOk:async()=>{await api('lifelog/unlock',{password:$('#eu_pw').value});S.lifelog.unlocked=true;ok=true;frame();res(true);}});d.addEventListener('close',()=>{if(!ok)res(false);},{once:true});});}
@@ -409,12 +413,13 @@ function drawList(){
  bindRows($('#a_main'),rows);renderSel();}
 function bindRows(root,rows){
  const byId=id=>rows.find(r=>r.id===+id);
- root.querySelectorAll('.it[data-id]').forEach(el=>{el.onclick=e=>{if(e.target.closest('input,button'))return;openDrawer(byId(el.dataset.id));};el.ondblclick=e=>{if(!e.target.closest('input,button'))actionForm(byId(el.dataset.id));};});
+ root.querySelectorAll('.it[data-id]').forEach(el=>{el.onclick=e=>{if(e.target.closest('input,button,label'))return;openDrawer(byId(el.dataset.id));};el.ondblclick=e=>{if(!e.target.closest('input,button'))actionForm(byId(el.dataset.id));};});
  root.querySelectorAll('[data-ck]').forEach(c=>c.onchange=()=>{const id=+c.dataset.ck;c.checked?ui.checked.add(id):ui.checked.delete(id);$('#lst')?.classList.toggle('anysel',ui.checked.size>0);renderSel();});
  root.querySelectorAll('[data-mck]').forEach(c=>{const m=c.dataset.mck,ids=rows.filter(r=>r.action_date.slice(0,7)===m).map(r=>r.id);c.checked=ids.length&&ids.every(i=>ui.checked.has(i));
   c.onchange=()=>{ids.forEach(i=>c.checked?ui.checked.add(i):ui.checked.delete(i));drawList();};});
  root.querySelectorAll('[data-st]').forEach(b=>b.onclick=e=>{e.stopPropagation();statusMenu(b,[+b.dataset.st]);});
- root.querySelectorAll('[data-pub]').forEach(b=>b.onclick=e=>{e.stopPropagation();pubMenu(b,byId(b.dataset.pub));});
+ root.querySelectorAll('[data-mw]').forEach(c=>c.onchange=()=>bulk([+c.dataset.mw],{web_flag:c.checked?'Δημοσιεύτηκε':'Δεν δημοσιεύτηκε'}));
+ root.querySelectorAll('[data-mc]').forEach(c=>c.onchange=()=>bulk([+c.dataset.mc],{calendar_flag:c.checked?'Περάστηκε':'Δεν περάστηκε'}));
  root.querySelectorAll('[data-more]').forEach(b=>b.onclick=e=>{e.stopPropagation();actionMenu(b,byId(b.dataset.more));});}
 function statusMenu(anchor,ids){menu(anchor,S.statuses.map(s=>({label:s,run:()=>bulk(ids,{status:s})})));}
 function actionMenu(anchor,r){const it=[{label:'Επεξεργασία',icon:'edit',run:()=>actionForm(r)},{label:'Αντιγραφή ως νέα',icon:'copy',run:()=>dupAction(r)}];
