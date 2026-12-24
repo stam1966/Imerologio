@@ -23,6 +23,7 @@ import exports
 import reports
 import storage
 import updater
+import website
 
 ROOT = storage.ROOT
 SRC = ROOT / 'src'
@@ -110,7 +111,7 @@ def state():
                  'documents_default': str(storage.documents_dir() / storage.FOLDER_NAME)},
         'lifelog': lifelog_status(), 'update': APP['update'], 'first_run': APP['first_run'],
         'backup': {'folder': cfg.get('backup_dir', ''), 'last': cfg.get('last_backup', '')},
-        'platform': sys.platform,
+        'platform': sys.platform, 'site': website.status(d),
     }
 
 
@@ -521,6 +522,28 @@ def a_settings_save(r):
     return state()
 
 
+def a_site_status(r):
+    return website.status(db())
+
+
+def a_site_connect(r):
+    website.connect(db(), r.get('code', ''))
+    return state()
+
+
+def a_site_disconnect(r):
+    website.disconnect(db())
+    return state()
+
+
+def a_site_preview(r):
+    return website.preview(db())
+
+
+def a_site_publish(r):
+    return website.publish(db(), r.get('digest', ''), r.get('skip') or [])
+
+
 def a_years_add(r):
     db().add_school_year(r.get('year', ''))
     if r.get('make_current'):
@@ -634,8 +657,11 @@ ACTIONS = {
     'backup/external-now': a_backup_external_now,
     'settings/save': a_settings_save, 'years/add': a_years_add, 'categories/save': a_categories_save,
     'open': a_open, 'fs/list': a_fs_list, 'fs/mkdir': a_fs_mkdir, 'datadir/set': a_datadir_set,
+    'site/status': a_site_status, 'site/connect': a_site_connect, 'site/disconnect': a_site_disconnect, 'site/preview': a_site_preview, 'site/publish': a_site_publish,
     'update/online': a_update_online, 'update/check': a_update_check, 'update/backups': a_update_backups,
 }
+NETWORK = ('site/connect', 'site/preview', 'site/publish')
+NET_LOCK = threading.Lock()
 STATIC = {'/logo.png': ('logo.png', 'image/png'), '/favicon.ico': ('app.ico', 'image/x-icon')}
 
 
@@ -702,10 +728,16 @@ class Handler(BaseHTTPRequestHandler):
             fn = ACTIONS.get(action)
             if not fn:
                 raise ValueError('Άγνωστη ενέργεια.')
-            with LOCK:
+            if action in NETWORK:  # αργή σύνδεση: δεν μπλοκάρει την υπόλοιπη εφαρμογή (η βάση έχει δικό της κλείδωμα)
                 if not db():
                     raise ValueError('Τα δεδομένα δεν είναι διαθέσιμα.')
-                out = fn(req)
+                with NET_LOCK:
+                    out = fn(req)
+            else:
+                with LOCK:
+                    if not db():
+                        raise ValueError('Τα δεδομένα δεν είναι διαθέσιμα.')
+                    out = fn(req)
             self.send(200, json.dumps(out, ensure_ascii=False))
         except PermissionError as ex:
             self.send(423, json.dumps({'error': str(ex), 'locked': True}, ensure_ascii=False))
