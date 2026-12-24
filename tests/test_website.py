@@ -147,8 +147,9 @@ class Website(unittest.TestCase):
         self.assertEqual(website.status(self.db)['pending'], 2)  # η δράση και οι κατηγορίες
 
     def test_warnings_and_secret(self):
-        self.connect(); self.add('Χ (αντίγραφο)', description='Ενδεικτική δράση …')
-        self.assertEqual(len(website.preview(self.db)['items'][0]['warnings']), 2)
+        self.connect(); self.add('Χ (αντίγραφο)', description='Στις [ώρα]')
+        self.add('Ημέρα Νερού', description='Ενδεικτική δράση για το νερό.')  # έτοιμο κείμενο του Οδηγού Ημερών: κανονική δράση
+        self.assertEqual({c['event']['title']: len(c['warnings']) for c in website.preview(self.db)['items']}, {'Χ (αντίγραφο)': 2, 'Ημέρα Νερού': 0})
         self.assertNotIn(KEY, json.dumps(website.status(self.db)))
         website.disconnect(self.db)
         self.assertEqual((self.db.get_setting('site_key'), website.status(self.db)['connected']), ('', False))

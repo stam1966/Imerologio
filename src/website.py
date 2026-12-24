@@ -150,8 +150,6 @@ def diff(want: dict, have: dict) -> list[dict]:
 
 def warnings(e: dict) -> list[str]:
     out = []
-    if re.match(r'\s*ενδεικτικ', core.fold(e['text'])):
-        out.append('Η περιγραφή γράφει «Ενδεικτική…»: μοιάζει με πρότυπο κείμενο.')
     if '(αντίγραφο)' in e['title']:
         out.append('Ο τίτλος γράφει «(αντίγραφο)».')
     if '[' in e['title'] + e['text'] and ']' in e['title'] + e['text']:
