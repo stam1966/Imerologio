@@ -146,9 +146,27 @@ class Website(unittest.TestCase):
             website.preview(self.db)
         self.assertEqual(website.status(self.db)['pending'], 2)  # η δράση και οι κατηγορίες
 
+    def test_indicative_never_published(self):
+        self.connect(); self.add('Ημέρα Νερού', description='Ενδεικτική δράση για το νερό.')
+        self.assertEqual(website.preview(self.db)['items'][0]['event']['text'], 'Δράση για το νερό.')
+
+    def test_indicative_removed_from_data(self):
+        self.assertFalse([g for g in core.DAY_GUIDE_ITEMS if 'νδεικτικ' in g['description']])
+        texts = {'Α': ('Ενδεικτική σχολική γιορτή.\n2η γραμμή', 'Σχολική γιορτή.\n2η γραμμή'), 'Β': ('Η ενδεικτική λίστα', 'Η ενδεικτική λίστα'),
+                 'Γ': ('Ενδεικτικά αναφέρονται', 'Ενδεικτικά αναφέρονται'), 'Δ': ('', '')}
+        for t, (old, _) in texts.items():
+            self.add(t, description=old)
+        items = [dict(g, description='Ενδεικτική δράση χ') for g in self.db.guide_items()]
+        self.db.set_setting('guide_items', json.dumps(items, ensure_ascii=False))
+        for _ in range(2):
+            self.db.init_db()
+        self.assertEqual({r['title']: r['description'] for r in self.db.list_actions({})}, {t: new for t, (_, new) in texts.items()})
+        self.assertEqual({g['description'] for g in self.db.guide_items()}, {'Δράση χ'})
+        self.assertEqual(len(self.db.guide_items()), len(items))
+
     def test_warnings_and_secret(self):
         self.connect(); self.add('Χ (αντίγραφο)', description='Στις [ώρα]')
-        self.add('Ημέρα Νερού', description='Ενδεικτική δράση για το νερό.')  # έτοιμο κείμενο του Οδηγού Ημερών: κανονική δράση
+        self.add('Ημέρα Νερού', description='Ενδεικτική δράση για το νερό.')
         self.assertEqual({c['event']['title']: len(c['warnings']) for c in website.preview(self.db)['items']}, {'Χ (αντίγραφο)': 2, 'Ημέρα Νερού': 0})
         self.assertNotIn(KEY, json.dumps(website.status(self.db)))
         website.disconnect(self.db)

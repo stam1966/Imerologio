@@ -101,7 +101,7 @@ def _year_start(today: date | None = None) -> str:
 
 
 def _event(r: dict) -> dict:
-    e = {'date': r['action_date'], 'start': r['start_time'], 'end': r['end_time'], 'title': r['title'], 'text': r['description'],
+    e = {'date': r['action_date'], 'start': r['start_time'], 'end': r['end_time'], 'title': r['title'], 'text': core.without_indicative(r['description']),
          'group': r['class_group'], 'place': r['location'], 'category': r['category'], 'status': r['status']}
     for k, n in LIMITS.items():
         e[k] = e[k].replace('\r\n', '\n').replace('\r', '\n').strip()[:n].strip()

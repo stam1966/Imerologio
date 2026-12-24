@@ -203,7 +203,7 @@ def guide_report(db: core.Database, school_year: str, category: str = 'Όλες'
                f'<div class="summary"><div class="box">Πλήθος ημερών<b>{len(items)}</b></div></div>'
                f'<table><thead><tr><th>Α/Α</th><th>Ημερομηνία</th><th>Ημέρα / Επέτειος</th><th>Κατηγορία</th></tr></thead><tbody>{"".join(body)}</tbody></table>'
                '<div class="note">Ο οδηγός λειτουργεί ως βοηθητικό εργαλείο σχεδιασμού. Κάθε σχολική μονάδα επιλέγει ποιες ημέρες θα αξιοποιήσει '
-               'και μπορεί να προσαρμόσει τις εγγραφές της. Οι ημερομηνίες είναι ενδεικτικές· ελέγχετε πάντα τις ισχύουσες εγκυκλίους.</div>')
+               'και μπορεί να προσαρμόσει τις εγγραφές της. Ελέγχετε πάντα τις ημερομηνίες με τις ισχύουσες εγκυκλίους.</div>')
     return {'html': _page('Οδηγός Ημερών & Επετείων', school, content, toolbar, portrait=True), 'count': len(items),
             'title': 'Οδηγός Ημερών & Επετείων', 'subtitle': subtitle, 'filename': f"odigos_imeron_{datetime.now().strftime('%Y%m%d_%H%M%S')}.html"}
 

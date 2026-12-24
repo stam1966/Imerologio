@@ -165,7 +165,8 @@ details.more2{border:1px solid var(--line);border-radius:10px;padding:0 14px;mar
 .catrow{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:9px;cursor:pointer}.catrow:hover{background:#F4F7F6}.catrow.on{background:var(--brand-50)}.catrow i{width:12px;height:12px;border-radius:4px}
 @media (max-width:1180px){.home{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.gsearch input{width:200px}}
 .siterow{display:flex;gap:12px;padding:12px 4px;border-top:1px solid var(--line,#E3E7EA);cursor:pointer}.siterow:first-child{border-top:0}.siterow input{margin-top:3px;flex:none}.siterow>div{min-width:0;overflow-wrap:anywhere}
-.sitelist{max-height:52vh;overflow:auto}.sitetxt{font-size:13px;margin-top:4px;white-space:pre-line}.sitetxt s{opacity:.65}.sitewarn{font-size:13px;margin-top:4px;color:#8A4B00;font-weight:600}
+.siterow{align-items:flex-start}.siterow .ck{margin-top:18px}.siterow .dbox{flex:0 0 54px;background:color-mix(in srgb,var(--c) 15%,#fff)}.sitecat::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}.sitek{font-weight:700;border-radius:6px;padding:0 8px;background:var(--ok-50);color:var(--ok)}.sitek.changed{background:var(--warn-50);color:var(--warn)}.sitek.removed{background:var(--danger-50);color:var(--danger)}.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sitelist{max-height:56vh;overflow:auto}.sitetxt{font-size:13px;margin-top:4px;white-space:pre-line}.sitetxt s{opacity:.65}.sitewarn{font-size:13px;margin-top:4px;color:#8A4B00;font-weight:600}
 .msw.sitest{cursor:default;font-weight:600}.msw.sitest.ok{color:var(--ok)}.msw.sitest.new,.msw.sitest.changed{color:var(--pub)}
 </style>
 <div class="app">
@@ -224,19 +225,22 @@ let siteBusy=false,siteQuiet=false;
 async function sitePublish(){if(siteBusy)return;siteBusy=true;const b=$('#sitebtn'),old=b.innerHTML;b.disabled=true;b.textContent='Σύγκριση με την ιστοσελίδα…';
  const p=await call('site/preview');siteBusy=false;b.disabled=false;b.innerHTML=old;if(!p)return;
  if(!p.items.length&&!p.meta){toast('Η ιστοσελίδα είναι ήδη ενημερωμένη.');await siteRefresh();await refreshAfterChange();return;}
- const K={new:['Νέα','var(--ok)'],changed:['Αλλαγή','var(--warn)'],removed:['Αφαίρεση','var(--bad,#B3261E)']},n=k=>p.items.filter(x=>x.kind===k).length;
+ const one=p.items.length===1,K={new:'Νέα',changed:'Αλλαγή',removed:'Αφαίρεση'},n=k=>p.items.filter(x=>x.kind===k).length;
  const val=(f,v)=>esc(v?(f==='Ημερομηνία'?disp(v):v):'(κενό)');
- const rows=p.items.map(x=>{const e=x.event;return `<label class="siterow"><input type="checkbox" data-si="${x.id}" ${x.held?'':'checked'}><div><b>${esc(e.title)}</b> <span style="color:${K[x.kind][1]};font-weight:600;white-space:nowrap">· ${K[x.kind][0]}</span>${x.held?' <span class="hint">(το αφήσατε για αργότερα)</span>':''}
-  <div class="hint">${esc([longDate(e.date),e.start,e.group,e.place].filter(Boolean).join(' · '))}</div>
-  ${x.kind==='new'&&e.text?`<div class="sitetxt">${esc(e.text)}</div>`:''}
+ const rows=p.items.map(x=>{const e=x.event;return `<label class="siterow" style="--c:${colorOf(e.category)}"><input type="checkbox" class="ck" data-si="${x.id}" ${x.held&&!one?'':'checked'} ${one?'hidden':''}><div class="dbox"><small>${DOW3[dt(e.date).getDay()]}</small><b>${dt(e.date).getDate()}</b><small>${MONS[dt(e.date).getMonth()]}</small></div><div class="grow"><div class="mt" style="margin:0"><span class="sitecat">${esc(e.category)}</span><span class="sitek ${x.kind}">${K[x.kind]}</span>${x.held?'<span>το αφήσατε για αργότερα</span>':''}</div>
+  <div class="tt" ${x.kind==='removed'?'style="text-decoration:line-through"':''}>${esc(e.title)}</div>
+  <div class="hint">${esc([e.start&&e.end?e.start+'–'+e.end:e.start,e.group,e.place].filter(Boolean).join(' · '))}</div>
+  ${x.kind==='new'&&e.text?`<div class="sitetxt clamp">${esc(e.text)}</div>`:''}
   ${x.fields.map(f=>`<div class="sitetxt"><b>${esc(f.name)}:</b> <s>${val(f.name,f.old)}</s> → ${val(f.name,f.new)}</div>`).join('')}
   ${x.warnings.map(w=>`<div class="sitewarn">⚠ ${esc(w)}</div>`).join('')}</div></label>`;}).join('');
  const sum=[n('new')?plural(n('new'),'νέα','νέες'):'',n('changed')?plural(n('changed'),'αλλαγή','αλλαγές'):'',n('removed')?plural(n('removed'),'αφαίρεση','αφαιρέσεις'):''].filter(Boolean).join(' · ');
- const d=modal('Έλεγχος πριν από τη δημοσίευση',`<p class="desc" style="margin-top:0">${sum?`<b>${sum}</b>. Έτσι θα τα δουν οι γονείς. `:''}Ξετσεκάρετε όσα δεν θέλετε να δημοσιευτούν τώρα.</p>
+ const d=modal('Έλεγχος πριν από τη δημοσίευση',`<div class="row" style="align-items:center;margin-bottom:10px"><span class="desc grow" style="margin:0">${sum?`<b>${sum}</b>. Έτσι θα φαίνονται στους γονείς.`:''}${one||!p.items.length?'':' Ξετσεκάρετε όσα θέλετε να μείνουν για αργότερα.'}</span>${p.items.length>5?'<button type="button" class="btn sm" id="si_all"></button>':''}</div>
   ${p.many_removed?'<div class="note bad" style="margin-bottom:12px"><b>Προσοχή: αφαιρούνται πολλές δράσεις από την ιστοσελίδα.</b> Ίσως αυτός ο υπολογιστής έχει παλιά δεδομένα. Αν δεν το περιμένατε, πατήστε «Όχι τώρα».</div>':''}
   <div class="sitelist">${rows}</div>${p.meta?'<p class="hint">Ενημερώνονται επίσης το όνομα του σχολείου ή οι κατηγορίες και τα χρώματά τους.</p>':''}`,
   {ok:'Δημοσίευση',cancel:'Όχι τώρα',wide:'min(720px,95vw)',onOk:async()=>{const skip=[...d.querySelectorAll('[data-si]')].filter(c=>!c.checked).map(c=>+c.dataset.si);
-   const r=await api('site/publish',{digest:p.digest,skip});S.site=r.site;siteBtn();toast(r.sent?`🌐 Η ιστοσελίδα ενημερώθηκε: ${plural(r.sent,'αλλαγή','αλλαγές')}.`:'🌐 Η ιστοσελίδα ενημερώθηκε.');refreshAfterChange();}});}
+   const r=await api('site/publish',{digest:p.digest,skip});S.site=r.site;siteBtn();toast(r.sent?`🌐 Η ιστοσελίδα ενημερώθηκε: ${plural(r.sent,'αλλαγή','αλλαγές')}.`:'🌐 Η ιστοσελίδα ενημερώθηκε.');refreshAfterChange();}});
+ const cks=[...d.querySelectorAll('[data-si]')],cnt=()=>{const c=cks.filter(x=>x.checked).length;d.querySelector('[data-ok]').textContent=cks.length>1?`Δημοσίευση (${c})`:'Δημοσίευση';d.querySelector('[data-ok]').disabled=cks.length>0&&!c&&!p.meta;if($('#si_all'))$('#si_all').textContent=c===cks.length?'Καμία':'Επιλογή όλων';};
+ cks.forEach(c=>c.onchange=cnt);$('#si_all')&&($('#si_all').onclick=()=>{const v=!cks.every(c=>c.checked);cks.forEach(c=>c.checked=v);cnt();});cnt();}
 
 /* ---------------- διάλογοι, μενού ---------------- */
 function modal(title,body,{ok='Αποθήκευση',onOk=null,cancel='Ακύρωση',wide=false,extra='',id='dialog',okClass='primary'}={}){const d=$('#'+id);
@@ -548,18 +552,18 @@ async function actionForm(r,dateIso,title){
   <span class="hint" style="margin-bottom:20px">Χωρίς ώρα = ολοήμερη.</span></div>
  <div class="field"><span>Κατηγορία</span><div class="catpick" id="x_cat">${S.categories.map(c=>`<button type="button" data-c="${esc(c)}" style="--c:${colorOf(c)}" class="${c===cat?'on':''}"><i style="background:${colorOf(c)}"></i>${esc(c)}</button>`).join('')}</div><div id="x_note" class="hint" style="color:var(--int);font-weight:600;margin-top:4px"></div></div>
  <div class="row"><label class="field grow"><span>Τάξη / τμήμα</span><input id="x_cg" list="dl_cg" value="${esc(r.class_group)}" placeholder="π.χ. Ε΄ και ΣΤ΄"></label><label class="field grow"><span>Τοποθεσία</span><input id="x_loc" list="dl_lc" value="${esc(r.location)}" placeholder="π.χ. Αίθουσα εκδηλώσεων"></label></div>
- <label class="field"><span>Περιγραφή / σημειώσεις</span><textarea id="x_desc" rows="4">${esc(r.description)}</textarea></label>
- <div class="field"><span>Κατάσταση</span><div class="seg" id="x_status">${S.statuses.map(s=>`<button type="button" data-s="${esc(s)}" class="${s===r.status?'on':''}">${esc(s)}</button>`).join('')}</div></div>
+ <label class="field"><span>Περιγραφή / σημειώσεις</span><textarea id="x_desc" rows="3">${esc(r.description)}</textarea></label>
  <div class="dest"><section class="dcard in"><header><div class="ic">${ico('book')}</div><div><b>Ημερολόγιο Σχολικής Ζωής</b><small>Εσωτερικό αρχείο · μένει στο σχολείο</small></div></header>
   <div class="seg" id="x_ll">${S.lifelog_flags.map(x=>`<button type="button" data-l="${esc(x)}">${esc(LLF[x].lbl)}</button>`).join('')}</div>
   <p class="hint" style="margin:8px 0 0">Η καταγραφή γράφεται όταν πατήσετε «Καταχώριση» (στα στοιχεία της δράσης ή μαζικά).</p></section>
  ${calOn()||feat('enable_website_export')?`<section class="dcard pub"><header><div class="ic">${ico('globe')}</div><div><b>Δημοσίευση</b><small>Το βλέπουν γονείς και κοινό</small></div></header>
-  ${feat('enable_website_export')?`<label class="sw"><span class="t"><b>Να εμφανίζεται στην ιστοσελίδα</b></span><input type="checkbox" id="x_ew"></label><label class="sw" id="x_wdw" ${siteOn()?'style="display:none"':''}><span class="t"><b>Δημοσιεύτηκε στην ιστοσελίδα</b><small>Σημειώνεται αυτόματα μετά την εξαγωγή για την ιστοσελίδα.</small></span><input type="checkbox" id="x_wd" ${r.web_flag==='Δημοσιεύτηκε'?'checked':''}></label>`:''}
+  ${feat('enable_website_export')?`<label class="sw"><span class="t"><b>Να εμφανίζεται στην ιστοσελίδα</b>${siteOn()?'<small>Φεύγει μόνο όταν πατήσετε «Δημοσίευση».</small>':''}</span><input type="checkbox" id="x_ew"></label><label class="sw" id="x_wdw" ${siteOn()?'style="display:none"':''}><span class="t"><b>Δημοσιεύτηκε στην ιστοσελίδα</b><small>Σημειώνεται αυτόματα μετά την εξαγωγή για την ιστοσελίδα.</small></span><input type="checkbox" id="x_wd" ${r.web_flag==='Δημοσιεύτηκε'?'checked':''}></label>`:''}
   ${feat('enable_google_calendar_export')?`<label class="sw"><span class="t"><b>Στο ημερολόγιο Google</b></span><input type="checkbox" id="x_eg"></label>`:''}
   ${calOn()?`<label class="sw"><span class="t"><b>Δημοσιεύτηκε στο ημερολόγιο Google/κινητών</b><small>Σημειώστε το όταν το έχετε ήδη περάσει.</small></span><input type="checkbox" id="x_cal" ${r.calendar_flag==='Περάστηκε'?'checked':''}></label>`:''}
   <div class="hint" id="x_pubno" hidden style="font-weight:600;color:var(--int)">🔒 Η κατηγορία αυτή δεν δημοσιεύεται.</div></section>`:''}</div>
+ <div class="field"><span>Κατάσταση</span><div class="seg" id="x_status">${S.statuses.map(s=>`<button type="button" data-s="${esc(s)}" class="${s===r.status?'on':''}">${esc(s)}</button>`).join('')}</div></div>
  <datalist id="dl_cg">${sg.cg.map(x=>`<option value="${esc(x)}">`).join('')}</datalist><datalist id="dl_lc">${sg.lc.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`,
- {wide:'min(780px,95vw)',ok:'Αποθήκευση',extra:siteOn()?`<button type="button" class="btn" id="x_pub" style="border-color:var(--pub);color:var(--pub);font-weight:600">${ico('globe')}Αποθήκευση & δημοσίευση</button>`:'',onOk:async()=>{const pub=pubAfter;pubAfter=false;
+ {wide:'min(780px,95vw)',ok:'Αποθήκευση',extra:siteOn()?`<button type="button" class="btn primary" id="x_pub" style="order:9">${ico('globe')}Αποθήκευση & δημοσίευση</button>`:'',onOk:async()=>{const pub=pubAfter;pubAfter=false;
   const a={id:isNew?null:r.id,action_date:$('#x_date').value,title:$('#x_title').value,category:cat,start_time:$('#x_st').value,end_time:$('#x_et').value,class_group:$('#x_cg').value,location:$('#x_loc').value,
    status:$('#x_status .on')?.dataset.s||S.statuses[0],lifelog_flag:$('#x_ll .on')?.dataset.l||null,web_flag:$('#x_wd')?($('#x_wd').checked?'Δημοσιεύτηκε':'Δεν δημοσιεύτηκε'):(r.web_flag||null),calendar_flag:$('#x_cal')?.checked?'Περάστηκε':'Δεν περάστηκε',export_google:$('#x_eg')?$('#x_eg').checked:(r.export_google??true),export_website:$('#x_ew')?$('#x_ew').checked:(r.export_website??true),description:$('#x_desc').value};
   if(!a.title.trim()){$('#x_title').focus();throw Error('Συμπληρώστε τίτλο δράσης.');}if(!a.action_date)throw Error('Συμπληρώστε ημερομηνία.');
@@ -574,7 +578,8 @@ async function actionForm(r,dateIso,title){
   const calOk=(gA&&(eg?eg.checked:false)&&feat('enable_google_calendar_export'))||(cf.ics!==false&&feat('enable_ics_export'));const c=$('#x_cal');if(c){c.disabled=!calOk;if(!calOk)c.checked=false;}
   const bl=[cf.website===false?'ιστοσελίδα':'',cf.google===false?'Google Calendar':'',cf.ics===false?'ICS':''].filter(Boolean);
   $('#x_note').textContent=(cf.internal?'🔒 Εσωτερικής χρήσης. ':'')+(bl.length?'Δεν δημοσιεύεται σε: '+bl.join(', ')+'.':'');
-  const none=!wA&&!gA&&cf.ics===false;if($('#x_pubno')){$('#x_pubno').hidden=!none;$$('.dcard.pub .sw').forEach(x=>x.hidden=none);}if($('#x_wdw')&&!none)$('#x_wdw').hidden=!wA;};
+  const none=!wA&&!gA&&cf.ics===false;if($('#x_pubno')){$('#x_pubno').hidden=!none;$$('.dcard.pub .sw').forEach(x=>x.hidden=none);}if($('#x_wdw')&&!none)$('#x_wdw').hidden=!wA;pubBtn();};
+ const pubBtn=()=>{const b=$('#x_pub');if(!b)return;const on=!!($('#x_ew')?.checked)||(!isNew&&siteSt(r)==='ok');b.hidden=!on;d.querySelector('[data-ok]').classList.toggle('primary',!on);};$('#x_ew')&&$('#x_ew').addEventListener('change',pubBtn);
  $$('#x_cat [data-c]').forEach(b=>b.onclick=()=>{cat=b.dataset.c;$$('#x_cat [data-c]').forEach(x=>x.classList.toggle('on',x===b));apply();});
  $$('#x_status [data-s]').forEach(b=>b.onclick=()=>$$('#x_status [data-s]').forEach(x=>x.classList.toggle('on',x===b)));
  let llTouched=!!r.lifelog_flag;const llDef=()=>cfgOf(cat).lifelog===false?'Δεν περνάει':'Να περάσει';
@@ -591,7 +596,7 @@ async function pGuide(){
  $('#content').innerHTML=`<div class="wrap"><div class="toolbar"><select id="g_year">${S.school_years.map(y=>opt(y,'Σχολικό έτος '+y,ui.gYear)).join('')}</select>
   <select id="g_cat">${opt('Όλες','Όλες οι κατηγορίες',ui.gCat)}${S.categories.map(c=>opt(c,c,ui.gCat)).join('')}</select>
   <span class="right"></span><button class="btn" id="g_add">${ico('plus')}Προσθήκη ημέρας</button><button class="btn icon ghost" id="g_more" title="Περισσότερα">${ico('dots')}</button></div>
-  <div class="note" style="margin-top:0">Τσεκάρετε ημέρες και πατήστε <b>«Δημιουργία δράσεων»</b>, ή <b>«+ Δράση»</b> σε μία ημέρα για να τη συμπληρώσετε πρώτα. Οι ημερομηνίες είναι ενδεικτικές· ελέγχετε τις ισχύουσες εγκυκλίους.</div>
+  <div class="note" style="margin-top:0">Τσεκάρετε ημέρες και πατήστε <b>«Δημιουργία δράσεων»</b>, ή <b>«+ Δράση»</b> σε μία ημέρα για να τη συμπληρώσετε πρώτα. Ελέγχετε τις ημερομηνίες με τις ισχύουσες εγκυκλίους.</div>
   <div id="g_list"></div></div>`;
  $('#g_year').onchange=e=>{ui.gYear=e.target.value;ui.gSel.clear();loadGuide();};$('#g_cat').onchange=e=>{ui.gCat=e.target.value;loadGuide();};$('#g_add').onclick=()=>guideForm(null);
  $('#g_more').onclick=e=>menu(e.currentTarget,[{label:'Εκτύπωση οδηγού',icon:'print',run:()=>{Object.assign(ui.rep,{type:'guide',school_year:ui.gYear});go('reports');}},
