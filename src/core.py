@@ -17,7 +17,7 @@ import unicodedata
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-VERSION = '2.8.0'
+VERSION = '2.9.0'
 APP_NAME = 'Πρόγραμμα Δράσεων Σχολείου'
 APP_AUTHOR = 'Αρχική ιδέα – επιμέλεια: Σταμάτης Κοκολόγος | Υλοποίηση: Σταμάτης Κοκολόγος, με αξιοποίηση εργαλείων τεχνητής νοημοσύνης'
 DB_NAME = 'school_actions.db'
@@ -1173,22 +1173,29 @@ class Database:
 
     @staticmethod
     def lifelog_text(r) -> str:
-        """Κείμενο καταγραφής για μια δράση."""
-        title = (r['title'] or '').strip()
-        sentence = 'Πραγματοποιήθηκε σχολική δράση' + (f' με τίτλο «{title}»' if title else '')
-        details = []
-        if (r['class_group'] or '').strip():
-            details.append(f"με συμμετοχή: {r['class_group'].strip()}")
-        if (r['location'] or '').strip():
-            details.append(f"στον χώρο: {r['location'].strip()}")
-        if (r['start_time'] or '').strip():
-            details.append('ώρα: ' + r['start_time'].strip() + (f" - {r['end_time'].strip()}" if (r['end_time'] or '').strip() else ''))
-        if details:
-            sentence += ', ' + ', '.join(details)
-        sentence += '.'
-        if (r['description'] or '').strip():
-            sentence += ' ' + r['description'].strip()
-        return sentence
+        """Κείμενο καταγραφής για μια δράση, με φυσική ροή λόγου (diary.py)."""
+        import diary  # εδώ, γιατί το diary χρησιμοποιεί το core
+        return diary.text(r)
+
+    def lifelog_reword(self, ids=None) -> list[dict]:
+        """Παλιές καταγραφές από δράσεις που έχουν ακόμη την αυτόματη διατύπωση (όχι όσες διόρθωσε ο χρήστης).
+        Χωρίς ids: μόνο προτάσεις. Με ids: αλλάζουν οι επιλεγμένες."""
+        import diary
+        out = []
+        with self.lock:
+            rows = self.conn.execute("""SELECT l.id AS lid, l.log_date, l.description AS stored, a.* FROM life_log l
+                                        JOIN actions a ON a.id=l.source_action_id ORDER BY l.log_date, l.id""").fetchall()
+            for r in rows:
+                new = diary.text(r)
+                if diary.same(r['stored'], diary.before(r)) and new != r['stored']:
+                    out.append({'id': r['lid'], 'log_date': r['log_date'], 'old': r['stored'], 'new': new})
+            if ids is not None:
+                want = {int(i) for i in ids}
+                out = [x for x in out if x['id'] in want]
+                for x in out:
+                    self.conn.execute('UPDATE life_log SET description=?, updated_at=? WHERE id=?', (x['new'], now_iso(), x['id']))
+                self.conn.commit()
+        return out
 
     def lifelog_transfer(self, ids=None) -> dict:
         """Μεταφορά δράσεων στο Ημερολόγιο Σχολικής Ζωής.

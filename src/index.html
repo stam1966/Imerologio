@@ -649,10 +649,14 @@ async function pLifelog(){
  $('#l_lock')&&($('#l_lock').onclick=async()=>{await call('lifelog/lock');S.lifelog.unlocked=false;pLifelog();});$('#l_new').onclick=()=>llForm(null);
  $('#l_pr').onclick=async()=>{const q=llQuery();const j=await call('lifelog/report',q);if(j)showPreview('#l_prev',j,()=>api('lifelog/report',{...q,toolbar:true}));};
  $('#l_more').onclick=e=>menu(e.currentTarget,[{label:'Εισαγωγή από αρχείο Word ή Excel…',icon:'upload',run:async()=>{const f=await pickFile('.docx,.xlsx,.csv');if(f)llImport(f);}},
-  {label:'Βασικές φράσεις…',icon:'list',run:()=>phrasesEditor()},{label:'Καταχώριση ολοκληρωμένων δράσεων',icon:'swap',run:llTransfer},'-',{label:'Ρυθμίσεις κωδικού',icon:'gear',run:llSettings}]);
+  {label:'Βασικές φράσεις…',icon:'list',run:()=>phrasesEditor()},{label:'Καταχώριση ολοκληρωμένων δράσεων',icon:'swap',run:llTransfer},{label:'Νέα διατύπωση παλιών καταγραφών…',icon:'edit',run:llReword},'-',{label:'Ρυθμίσεις κωδικού',icon:'gear',run:llSettings}]);
  await loadLL();}
 const llQuery=()=>({search:ui.ll.search,date_from:ui.ll.from,date_to:ui.ll.to,school_year:ui.ll.year==='Όλα'?'':ui.ll.year});
 async function llTransfer(){if(!await confirmBox('Οι ολοκληρωμένες δράσεις που είναι σημειωμένες «Να καταχωριστεί» θα γίνουν καταγραφές του Ημερολογίου.\nΌσες έχουν ήδη καταχωριστεί ή είναι «Δεν καταχωρίζεται» παραλείπονται.','Καταχώριση'))return;const j=await call('lifelog/transfer',{});if(j){toast(`📘 Καταχωρίστηκαν ${plural(j.count,'δράση','δράσεις')}.`);loadLL();}}
+async function llReword(){const j=await call('lifelog/reword',{});if(!j)return;
+ if(!j.items.length){toast('Δεν υπάρχουν καταγραφές με την παλιά αυτόματη διατύπωση.');return;}
+ const d=modal('Νέα διατύπωση παλιών καταγραφών',`<p class="desc" style="margin-top:0">Καταγραφές που ήρθαν αυτόματα από δράσεις. Όσες διορθώσατε εσείς δεν εμφανίζονται και δεν αλλάζουν. Κρατιέται αντίγραφο ασφαλείας.</p><div class="sitelist">${j.items.map(x=>`<label class="siterow"><input type="checkbox" class="ck" style="margin-top:3px" data-rw="${x.id}" checked><div class="grow"><b>${longDate(x.log_date)}</b><div class="sitetxt"><s>${esc(x.old)}</s></div><div class="sitetxt">${esc(x.new)}</div></div></label>`).join('')}</div>`,
+  {ok:'Αλλαγή κειμένων',wide:'min(780px,95vw)',onOk:async()=>{const ids=[...d.querySelectorAll('[data-rw]:checked')].map(c=>+c.dataset.rw);if(!ids.length)throw Error('Δεν έχετε επιλέξει καταγραφές.');const r=await api('lifelog/reword',{ids});toast(`📘 ${plural(r.count,'καταγραφή άλλαξε','καταγραφές άλλαξαν')}.`);loadLL();}});}
 async function loadLL(){const j=await api('lifelog/list',llQuery());
  const ys=[...new Set([...S.school_years,...j.years,ui.ll.year].filter(y=>y&&y!=='Όλα'))].sort().reverse();
  const sel=$('#l_y');if(sel){sel.innerHTML=opt('Όλα','Όλα τα έτη',ui.ll.year)+ys.map(y=>opt(y,'Έτος '+y,ui.ll.year)).join('');sel.disabled=!!(ui.ll.from||ui.ll.to);sel.title=sel.disabled?'Ισχύει η περίοδος Από–έως':'Σχολικό έτος';}

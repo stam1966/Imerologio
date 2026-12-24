@@ -205,7 +205,7 @@ class LifeLog(Base):
         self.assertEqual(db.lifelog_transfer_completed(), 1)
         self.assertEqual(db.lifelog_transfer_completed(), 0)
         rows = db.lifelog_list()
-        self.assertIn('«Παρέλαση»', rows[0]['description']); self.assertIn('Ε΄', rows[0]['description'])
+        self.assertIn('παρέλαση', rows[0]['description']); self.assertIn('Ε΄', rows[0]['description'])
         lid = db.lifelog_save({'log_date': '27/10/2026', 'description': 'Επίσκεψη γονέων'})
         self.assertEqual([r['log_date'] for r in db.lifelog_list()], ['2026-10-27', '2026-10-28'])
         self.assertEqual(len(db.lifelog_list('ΓΟΝΕΩΝ')), 1)
